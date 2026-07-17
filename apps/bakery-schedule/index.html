@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シフト自動調整 | WORKS.STUDIO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans JP', sans-serif; background: #09090f; }
+  .display { font-family: 'Montserrat', 'Noto Sans JP', sans-serif; }
+  .grad-text { background: linear-gradient(100deg, #a78bfa 0%, #e879f9 45%, #67e8f9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+</head>
+<body class="text-zinc-200">
+
+<header class="fixed top-0 inset-x-0 z-50 bg-[#09090f]/70 backdrop-blur-md border-b border-white/5">
+  <nav class="max-w-5xl mx-auto flex items-center justify-between px-4 py-4">
+    <a href="../../index.html" class="display font-black text-lg text-white">WORKS<span class="grad-text">.</span>STUDIO</a>
+    <a href="../../index.html#apps" class="text-sm text-zinc-400 hover:text-white transition">← アプリ一覧へ戻る</a>
+  </nav>
+</header>
+
+<!-- ヒーロー -->
+<section class="relative pt-32 pb-16 px-4 overflow-hidden">
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/15 blur-[100px]"></div>
+  <div class="relative max-w-5xl mx-auto">
+    <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">飲食・小売の店舗向け</span>
+    <h1 class="text-3xl md:text-5xl font-black text-white mt-5">シフト自動調整</h1>
+    <p class="grad-text font-bold mt-4 md:text-lg">LINEで届く「来週入れます」を、そのままシフト表に。</p>
+    <p class="text-zinc-400 mt-5 leading-relaxed max-w-2xl text-sm md:text-base">
+      「火・金の夕方なら入れます！」——LINEで届く自由な文章のシフト希望を読み取り、
+      日ごとの定員とスタッフ同士の相性を考慮して、自動でシフト表を組み上げます。
+      店長が夜な夜なトーク履歴を見返しながら組む時間を、ゼロにするアプリです。
+    </p>
+    <a href="demo.html" class="inline-block mt-7 px-8 py-3.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 text-zinc-950 font-black hover:opacity-90 transition">▶ ブラウザでデモを試す</a>
+    <p class="text-xs text-zinc-600 mt-2">実アプリのデモそのものが動きます — インストール不要・外部送信なし</p>
+  </div>
+</section>
+
+<!-- 画面イメージ -->
+<section class="px-4 pb-16">
+  <div class="max-w-5xl mx-auto">
+    <div class="rounded-3xl border border-white/10 bg-white/[.03] p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+      <!-- LINE側 -->
+      <div class="rounded-2xl bg-zinc-900 border border-white/10 p-4 text-[11px] leading-relaxed">
+        <p class="font-bold text-emerald-300 mb-3">💬 スタッフからのLINE</p>
+        <div class="space-y-2">
+          <div class="ml-8 bg-emerald-500/30 border border-emerald-500/40 rounded-xl rounded-br-sm px-3 py-2 text-emerald-100">火・金の夕方なら入れます！<span class="block text-[9px] opacity-70 mt-0.5">ゆき</span></div>
+          <div class="ml-8 bg-emerald-500/30 border border-emerald-500/40 rounded-xl rounded-br-sm px-3 py-2 text-emerald-100">来週は水曜以外ぜんぶOKです〜<span class="block text-[9px] opacity-70 mt-0.5">けんた</span></div>
+          <div class="ml-8 bg-emerald-500/30 border border-emerald-500/40 rounded-xl rounded-br-sm px-3 py-2 text-emerald-100">土日どちらか1日だけお願いします<span class="block text-[9px] opacity-70 mt-0.5">みさき</span></div>
+        </div>
+      </div>
+      <!-- シフト表側 -->
+      <div class="rounded-2xl bg-zinc-900 border border-white/10 p-4 text-[10px]">
+        <div class="flex justify-between items-center mb-3">
+          <p class="font-bold text-cyan-300">📅 自動で組まれたシフト表</p>
+          <span class="bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 rounded-full px-2 py-0.5 text-[9px]">定員・相性 考慮 ✓</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="text-zinc-500 font-bold py-1">火</div><div class="text-zinc-500 font-bold py-1">水</div><div class="text-zinc-500 font-bold py-1 text-sky-400">土</div><div class="text-zinc-500 font-bold py-1 text-rose-400">日</div>
+          <div class="bg-zinc-800 rounded-lg p-2 space-y-1"><span class="block bg-sky-500/20 text-sky-200 rounded px-1">ゆき</span><span class="block bg-violet-500/20 text-violet-200 rounded px-1">けんた</span></div>
+          <div class="bg-zinc-800 rounded-lg p-2 space-y-1"><span class="block bg-amber-500/20 text-amber-200 rounded px-1">みさき</span><span class="block text-zinc-600">1/2</span></div>
+          <div class="bg-zinc-800 rounded-lg p-2 space-y-1"><span class="block bg-violet-500/20 text-violet-200 rounded px-1">けんた</span><span class="block bg-amber-500/20 text-amber-200 rounded px-1">みさき</span></div>
+          <div class="bg-zinc-800 rounded-lg p-2 space-y-1"><span class="block bg-sky-500/20 text-sky-200 rounded px-1">ゆき</span><span class="block bg-violet-500/20 text-violet-200 rounded px-1">けんた</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-zinc-600 mt-3">※ 画面はイメージです。デモでは実際にLINE風チャットに希望を送ってシフトが組まれる様子を体験できます</p>
+  </div>
+</section>
+
+<!-- 困りごと -->
+<section class="py-16 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">こんな「面倒」ありませんか？</h2>
+    <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">🌙</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">営業後の深夜、LINEのトーク履歴を見返しながらシフトを手で組んでいる</p></div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">🙈</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">希望の聞き漏らしで「その日入れないって言いましたよね」が起きる</p></div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">🧩</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">「この2人は同じ日に入れない」みたいな調整が全部頭の中にある</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 主な機能 -->
+<section class="py-16 px-4">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">主な機能</h2>
+    <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">💬</span>
+        <h3 class="font-bold text-white mt-3">LINEの自由な文章を読み取り</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">「火曜と金曜の夜なら」「水曜以外OK」——決まったフォーマットに書き直させる必要はありません。届いた文章のまま希望として取り込みます。</p>
+      </div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">🧩</span>
+        <h3 class="font-bold text-white mt-3">定員・相性を考慮して自動編成</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">日ごとの必要人数（定員）と、スタッフ同士の相性設定に沿って自動でシフト表を組み上げます。埋まらない日はひと目でわかります。</p>
+      </div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">💾</span>
+        <h3 class="font-bold text-white mt-3">確認して、保存するだけ</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">自動で組まれた結果を店長が確認・手直しして保存。スタッフ向けの操作マニュアルも付属しています。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 技術 -->
+<section class="py-16 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">技術と導入のポイント</h2>
+    <div class="mt-8 flex flex-wrap gap-2 text-xs font-bold">
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">単一HTMLファイル</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">インストール不要</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">外部送信なし</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">日本語の自由文パース</span>
+    </div>
+    <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>ファイルをダブルクリックするだけで動作。ネット接続もサーバーも不要で、データは端末の外に出ません</li>
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>店長向け・スタッフ向けの操作マニュアルを整備済み。導入時の説明コストを抑えられます</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 px-4 text-center">
+  <h2 class="text-2xl md:text-4xl font-black text-white">似たような「面倒」、ありませんか？</h2>
+  <p class="text-zinc-400 mt-4 text-sm md:text-base">シフト・予約・当番表——「集めて、調整して、配る」仕事は自動化できます。お気軽にご相談ください。</p>
+  <a href="../../index.html#contact" class="inline-block mt-8 px-10 py-4 rounded-full bg-white text-zinc-950 font-bold hover:bg-violet-200 transition">相談してみる →</a>
+</section>
+
+<footer class="py-10 px-4 border-t border-white/5 text-center text-xs text-zinc-600">
+  <p class="display font-black text-base text-white">WORKS<span class="grad-text">.</span>STUDIO</p>
+  <a href="../../index.html#apps" class="mt-3 inline-block grad-text font-bold hover:opacity-80">← アプリ一覧へ戻る</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見積ドラフトAI — Webデモ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @media print { .print\:hidden { display: none !important; } .print\:block { display: block !important; } }
+</style>
+</head>
+<body class="bg-white text-gray-900">
+
+<!-- デモバナー -->
+<div class="print:hidden bg-blue-600 text-white text-xs px-4 py-2 flex flex-wrap gap-x-4 gap-y-1 items-center justify-between">
+  <span>🖥 実アプリ「見積ドラフトAI」のWebデモ — UI・編集・計算・出力は製品版と同一。AI生成部分のみデモ内蔵の過去見積データで再現しています。</span>
+  <a href="index.html" class="underline font-bold whitespace-nowrap">← アプリ紹介へ戻る</a>
+</div>
+
+<main class="mx-auto max-w-5xl p-6">
+  <!-- ===== 入力・結果エリア（印刷時は非表示） ===== -->
+  <div class="print:hidden">
+    <h1 class="text-2xl font-bold">見積ドラフトAI</h1>
+    <p class="mt-1 text-sm text-gray-600">
+      引き合いメールを貼り付け、過去の見積書をアップロードすると、根拠付きの見積ドラフトを作成します。
+      これは<strong>ドラフト（下書き）</strong>です。単価・数量は必ず確認してください。
+    </p>
+
+    <label class="mt-6 block text-sm font-semibold">① 引き合い内容（顧客からのメールや電話メモをそのまま貼り付け）</label>
+    <textarea id="inquiry" class="mt-2 h-40 w-full rounded border border-gray-300 p-3 text-sm">株式会社サンプル製作所
+営業部 御中
+
+いつもお世話になっております。テスト工業 購買部の田中です。
+
+下記についてお見積りをお願いできますでしょうか。
+
+・アルミ切削部品 A-100 …… 80個
+・ステンレスブラケット SB-20 …… 30個
+・特注治具（新規図面あり、詳細は打ち合わせにて） …… 1式
+
+納品は8月中旬希望です。
+よろしくお願いいたします。</textarea>
+
+    <label class="mt-4 block text-sm font-semibold">② 過去の見積書（デモでは下の2枚を内蔵済み／製品版はPDF・画像・Excelを1〜5枚アップロード）</label>
+    <details class="mt-2 rounded border border-gray-300 text-sm">
+      <summary class="cursor-pointer bg-gray-50 px-3 py-2 font-semibold">📁 内蔵の過去見積 2枚を確認する（Q-2026-041 / Q-2026-052）</summary>
+      <div id="pastQuotes" class="space-y-6 p-4"></div>
+    </details>
+
+    <button id="gen" class="mt-6 rounded bg-blue-600 px-6 py-2 font-semibold text-white disabled:bg-gray-300">③ 見積ドラフトを生成</button>
+    <p class="mt-2 text-xs text-gray-500">アップロードされたファイルはサーバーに保存されず、処理後すぐに破棄されます（製品版）。このデモは全てブラウザ内で完結し、外部送信はありません。</p>
+
+    <section id="result" class="mt-8 hidden">
+      <h2 class="text-xl font-bold">見積ドラフト</h2>
+      <div id="warnBox" class="mt-3 hidden rounded border border-yellow-300 bg-yellow-50 p-3 text-sm">
+        <p class="font-semibold">⚠ AIからの確認事項</p>
+        <ul id="warnList" class="mt-1 list-disc pl-5"></ul>
+      </div>
+
+      <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+        <label>宛先<input id="customerName" class="mt-1 w-full rounded border border-gray-300 p-2"></label>
+        <label>件名<input id="subject" class="mt-1 w-full rounded border border-gray-300 p-2"></label>
+        <label>納期条件<input id="deliveryTerms" class="mt-1 w-full rounded border border-gray-300 p-2"></label>
+        <label>有効期限<input id="validUntil" class="mt-1 w-full rounded border border-gray-300 p-2"></label>
+        <label>自社名（見積書の発行元として印刷されます）<input id="companyName" placeholder="例）株式会社〇〇製作所" class="mt-1 w-full rounded border border-gray-300 p-2"></label>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-gray-400 text-left">
+              <th class="p-2">品番</th><th class="p-2">品名</th><th class="p-2 text-right">数量</th><th class="p-2">単位</th>
+              <th class="p-2 text-right">単価</th><th class="p-2 text-right">金額</th><th class="p-2">確度</th><th class="p-2"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-3 ml-auto w-64 text-sm">
+        <div class="flex justify-between border-b border-gray-200 py-1"><span>小計</span><span id="subtotal"></span></div>
+        <div class="flex justify-between border-b border-gray-200 py-1"><span>消費税（10%）</span><span id="tax"></span></div>
+        <div class="flex justify-between py-1 font-bold"><span>合計</span><span id="total"></span></div>
+      </div>
+
+      <div class="mt-6 flex gap-3">
+        <button id="csvBtn" class="rounded bg-green-700 px-5 py-2 font-semibold text-white">CSVダウンロード</button>
+        <button onclick="window.print()" class="rounded border border-gray-400 px-5 py-2 font-semibold">見積書を印刷（PDF保存）</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 印刷専用の見積書ビュー ===== -->
+  <div id="printView" class="hidden print:block"></div>
+</main>
+
+<script>
+// ===== デモ内蔵の過去見積（実アプリのサンプルデータと同一） =====
+const PAST_QUOTES = [
+  { no: 'Q-2026-041', customer: '株式会社テスト工業', date: '2026年4月10日',
+    items: [ ['A-100', 'アルミ切削部品 A-100', 50, '個', 1200], ['A-200', 'アルミ切削部品 A-200', 20, '個', 1850] ] },
+  { no: 'Q-2026-052', customer: '有限会社デモ商事', date: '2026年5月22日',
+    items: [ ['SB-10', 'ステンレスブラケット SB-10', 100, '個', 640], ['A-100', 'アルミ切削部品 A-100', 30, '個', 1250] ] },
+];
+const CONF_STYLE = { high: '', low: 'bg-yellow-50', none: 'bg-red-50' };
+const CONF_LABEL = { high: '実績あり', low: '推測', none: '根拠なし' };
+const CSV_LABEL  = { high: '過去実績あり', low: '類似から推測', none: '根拠なし' };
+const yen = v => v === null || v === undefined ? '' : v.toLocaleString('ja-JP');
+
+// 過去見積の表示
+document.getElementById('pastQuotes').innerHTML = PAST_QUOTES.map(q => {
+  const sub = q.items.reduce((s, [,,qty,,p]) => s + qty * p, 0);
+  return `<div class="border border-gray-400 p-6">
+    <h3 class="text-center text-lg font-bold tracking-widest">御 見 積 書</h3>
+    <div class="mt-3 flex justify-between text-xs"><div><p class="font-semibold text-sm">${q.customer} 御中</p><p>見積番号: ${q.no}</p></div>
+    <div class="text-right"><p>${q.date}</p><p class="font-semibold">株式会社サンプル製作所</p></div></div>
+    <table class="mt-3 w-full border-collapse text-xs">
+      <thead><tr class="border-b-2 border-black text-left"><th class="p-1">品番</th><th class="p-1">品名</th><th class="p-1 text-right">数量</th><th class="p-1">単位</th><th class="p-1 text-right">単価</th><th class="p-1 text-right">金額</th></tr></thead>
+      <tbody>${q.items.map(([c,n,qy,u,p]) => `<tr class="border-b border-gray-300"><td class="p-1">${c}</td><td class="p-1">${n}</td><td class="p-1 text-right">${qy}</td><td class="p-1">${u}</td><td class="p-1 text-right">${p.toLocaleString()}</td><td class="p-1 text-right">${(qy*p).toLocaleString()}</td></tr>`).join('')}</tbody>
+    </table>
+    <p class="mt-2 text-right text-xs">小計 ${sub.toLocaleString()} 円 ／ 消費税(10%) ${Math.floor(sub*0.1).toLocaleString()} 円 ／ <b>合計 ${(sub+Math.floor(sub*0.1)).toLocaleString()} 円</b></p>
+  </div>`;
+}).join('');
+
+// ===== 生成ロジック（製品版はClaude APIによる構造化出力。デモは同じスキーマをルールで再現） =====
+let draft = null;
+
+function findEvidence(line) {
+  // 品番の完全一致 → high（最新の見積を優先）
+  const codeMatch = line.match(/[A-Z]{1,4}-\d{1,4}/);
+  const code = codeMatch ? codeMatch[0] : null;
+  if (code) {
+    for (const q of [...PAST_QUOTES].reverse()) {
+      const hit = q.items.find(([c]) => c === code);
+      if (hit) return { code, name: hit[1], unit: hit[3], price: hit[4], confidence: 'high',
+        basis: `${q.no}（${q.date}）の「${hit[1]}」単価${hit[4].toLocaleString()}円を参照` };
+    }
+    // 同シリーズ（英字部分が一致）→ low
+    const series = code.match(/^[A-Z]+/)[0];
+    for (const q of [...PAST_QUOTES].reverse()) {
+      const sim = q.items.find(([c]) => c.startsWith(series + '-'));
+      if (sim) return { code, name: null, unit: sim[3], price: sim[4], confidence: 'low',
+        basis: `類似品 ${sim[0]}「${sim[1]}」単価${sim[4].toLocaleString()}円からの推測` };
+    }
+  }
+  return { code, name: null, unit: null, price: null, confidence: 'none', basis: null };
+}
+
+function generate() {
+  const text = document.getElementById('inquiry').value;
+  const lines = text.split('\n').map(l => l.trim()).filter(l => /^[・･•]/.test(l));
+  const warnings = [];
+  const items = lines.map(raw => {
+    const line = raw.replace(/^[・･•]\s*/, '');
+    const qtyMatch = line.match(/(\d+)\s*(個|本|台|枚|箱|セット|式)/);
+    const ev = findEvidence(line);
+    const name = line.split(/…|……|\s{2,}/)[0].replace(/（[^）]*）/g, '').trim();
+    const item = {
+      productCode: ev.code, productName: ev.name ?? name,
+      quantity: qtyMatch ? +qtyMatch[1] : null,
+      unit: qtyMatch ? qtyMatch[2] : ev.unit,
+      unitPrice: ev.price, amount: null,
+      priceBasis: ev.basis, confidence: ev.confidence,
+    };
+    if (item.confidence === 'none') warnings.push(`「${item.productName}」は過去見積に根拠がありません。単価を入力してください。`);
+    if (item.confidence === 'low') warnings.push(`「${item.productName}」の単価は類似品からの推測です。必ず確認してください。`);
+    if (item.quantity === null) warnings.push(`「${item.productName}」の数量が読み取れませんでした。`);
+    return recalcItem(item);
+  });
+  if (!items.length) { alert('「・」で始まる品目行が見つかりませんでした。'); return null; }
+
+  const custMatch = text.match(/([^\s、。]*(?:株式会社|有限会社|工業|商事|製作所|商店)(?:[^\s、。]*)?)\s*(?:購買部|営業部|の|様|さん|御中)?/g);
+  const customer = (custMatch || []).map(s => s.replace(/(購買部|営業部|の|様|さん|御中)\s*$/, '').trim())
+    .find(s => s && !s.includes('サンプル製作所')) ?? null;
+  const dueMatch = text.match(/納[品期][はを]?\s*[:：]?\s*([^\n。]+)/);
+
+  return {
+    customerName: customer, subject: `${items[0].productName} ほか お見積りの件`,
+    items, taxRate: 10,
+    deliveryTerms: dueMatch ? dueMatch[1].trim() : null, validUntil: null,
+    warnings, ...recalcTotals(items, 10),
+  };
+}
+
+// ===== 実アプリ lib/calc.ts と同一ロジック =====
+function recalcItem(item) {
+  return { ...item, amount: (item.quantity !== null && item.unitPrice !== null) ? item.quantity * item.unitPrice : null };
+}
+function recalcTotals(items, taxRate) {
+  const subtotal = items.reduce((s, it) => s + (it.amount ?? 0), 0);
+  const tax = Math.floor(subtotal * taxRate / 100);
+  return { subtotal, tax, totalAmount: subtotal + tax };
+}
+
+// ===== 描画 =====
+function render() {
+  if (!draft) return;
+  const wb = document.getElementById('warnBox');
+  wb.classList.toggle('hidden', !draft.warnings.length);
+  document.getElementById('warnList').innerHTML = draft.warnings.map(w => `<li>${w}</li>`).join('');
+  ['customerName', 'subject', 'deliveryTerms', 'validUntil'].forEach(k => document.getElementById(k).value = draft[k] ?? '');
+
+  document.getElementById('tbody').innerHTML = draft.items.map((it, i) => `
+    <tr class="border-b border-gray-200 ${CONF_STYLE[it.confidence]}">
+      <td class="p-1"><input data-i="${i}" data-k="productCode" class="cell w-24 rounded border border-gray-200 p-1" value="${it.productCode ?? ''}"></td>
+      <td class="p-1"><input data-i="${i}" data-k="productName" class="cell w-full rounded border border-gray-200 p-1" value="${it.productName}">
+        ${it.priceBasis ? `<p class="mt-0.5 text-xs text-gray-500">根拠: ${it.priceBasis}</p>` : ''}
+        ${it.confidence === 'none' ? '<p class="mt-0.5 text-xs font-semibold text-red-600">過去見積に根拠がありません。単価を入力してください</p>' : ''}</td>
+      <td class="p-1"><input data-i="${i}" data-k="quantity" type="number" class="cell w-20 rounded border border-gray-200 p-1 text-right" value="${it.quantity ?? ''}"></td>
+      <td class="p-1"><input data-i="${i}" data-k="unit" class="cell w-14 rounded border border-gray-200 p-1" value="${it.unit ?? ''}"></td>
+      <td class="p-1"><input data-i="${i}" data-k="unitPrice" type="number" class="cell w-24 rounded border border-gray-200 p-1 text-right" value="${it.unitPrice ?? ''}"></td>
+      <td class="p-2 text-right">${yen(it.amount)}</td>
+      <td class="p-2 text-xs">${CONF_LABEL[it.confidence]}</td>
+      <td class="p-1"><button data-del="${i}" class="text-xs text-gray-400 hover:text-red-600" title="この行を削除">✕</button></td>
+    </tr>`).join('');
+
+  document.getElementById('subtotal').textContent = yen(draft.subtotal) + ' 円';
+  document.getElementById('tax').textContent = yen(draft.tax) + ' 円';
+  document.getElementById('total').textContent = yen(draft.totalAmount) + ' 円';
+
+  document.querySelectorAll('.cell').forEach(el => el.addEventListener('change', () => {
+    const i = +el.dataset.i, k = el.dataset.k;
+    const v = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value;
+    draft.items[i] = recalcItem({ ...draft.items[i], [k]: v });
+    Object.assign(draft, recalcTotals(draft.items, 10));
+    render(); renderPrint();
+  }));
+  document.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+    draft.items.splice(+btn.dataset.del, 1);
+    Object.assign(draft, recalcTotals(draft.items, 10));
+    render(); renderPrint();
+  }));
+  document.getElementById('result').classList.remove('hidden');
+}
+
+function renderPrint() {
+  if (!draft) return;
+  document.getElementById('printView').innerHTML = `
+    <h1 class="text-center text-2xl font-bold tracking-widest">御 見 積 書</h1>
+    <div class="mt-6 flex justify-between text-sm">
+      <div><p class="text-lg font-semibold">${document.getElementById('customerName').value || ''} 御中</p>
+        <p class="mt-2">件名: ${document.getElementById('subject').value}</p>
+        <p>納期条件: ${document.getElementById('deliveryTerms').value || '別途ご相談'}</p>
+        <p>有効期限: ${document.getElementById('validUntil').value || '発行日より1ヶ月'}</p></div>
+      <div class="text-right"><p>${new Date().toLocaleDateString('ja-JP')}</p>
+        <p class="mt-2 font-semibold">${document.getElementById('companyName').value || '（自社名未入力）'}</p></div>
+    </div>
+    <table class="mt-6 w-full border-collapse text-sm">
+      <thead><tr class="border-b-2 border-black text-left"><th class="p-2">品番</th><th class="p-2">品名</th><th class="p-2 text-right">数量</th><th class="p-2">単位</th><th class="p-2 text-right">単価</th><th class="p-2 text-right">金額</th></tr></thead>
+      <tbody>${draft.items.map(it => `<tr class="border-b border-gray-300"><td class="p-2">${it.productCode ?? ''}</td><td class="p-2">${it.productName}</td><td class="p-2 text-right">${yen(it.quantity)}</td><td class="p-2">${it.unit ?? ''}</td><td class="p-2 text-right">${yen(it.unitPrice)}</td><td class="p-2 text-right">${yen(it.amount)}</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="mt-4 ml-auto w-64 text-sm">
+      <div class="flex justify-between py-1"><span>小計</span><span>${yen(draft.subtotal)} 円</span></div>
+      <div class="flex justify-between py-1"><span>消費税（10%）</span><span>${yen(draft.tax)} 円</span></div>
+      <div class="flex justify-between border-t-2 border-black py-1 text-base font-bold"><span>合計金額</span><span>${yen(draft.totalAmount)} 円</span></div>
+    </div>`;
+}
+
+document.getElementById('gen').addEventListener('click', function () {
+  this.textContent = '生成中…'; this.disabled = true;
+  setTimeout(() => {
+    const d = generate();
+    if (d) { draft = d; render(); renderPrint(); document.getElementById('result').scrollIntoView({ behavior: 'smooth' }); }
+    this.textContent = '③ 見積ドラフトを生成'; this.disabled = false;
+  }, 800);
+});
+['customerName','subject','deliveryTerms','validUntil','companyName'].forEach(k =>
+  document.getElementById(k).addEventListener('input', renderPrint));
+
+// ===== CSV（実アプリ lib/csv.ts と同一形式） =====
+function esc(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+document.getElementById('csvBtn').addEventListener('click', () => {
+  if (!draft) return;
+  const L = [];
+  L.push(['件名', esc(document.getElementById('subject').value)].join(','));
+  L.push(['宛先', esc(document.getElementById('customerName').value)].join(','));
+  L.push(['有効期限', esc(document.getElementById('validUntil').value)].join(','));
+  L.push(['納期条件', esc(document.getElementById('deliveryTerms').value)].join(','));
+  L.push('');
+  L.push('品番,品名,数量,単位,単価,金額,根拠,確度');
+  draft.items.forEach(it => L.push([it.productCode, it.productName, it.quantity, it.unit, it.unitPrice, it.amount, it.priceBasis, CSV_LABEL[it.confidence]].map(esc).join(',')));
+  L.push('');
+  L.push(['小計', esc(draft.subtotal)].join(','));
+  L.push(['消費税(10%)', esc(draft.tax)].join(','));
+  L.push(['合計', esc(draft.totalAmount)].join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + L.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'mitsumori-draft.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>

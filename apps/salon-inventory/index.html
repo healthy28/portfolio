@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美容室 備品管理アプリ | WORKS.STUDIO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans JP', sans-serif; background: #09090f; }
+  .display { font-family: 'Montserrat', 'Noto Sans JP', sans-serif; }
+  .grad-text { background: linear-gradient(100deg, #a78bfa 0%, #e879f9 45%, #67e8f9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+</head>
+<body class="text-zinc-200">
+
+<header class="fixed top-0 inset-x-0 z-50 bg-[#09090f]/70 backdrop-blur-md border-b border-white/5">
+  <nav class="max-w-5xl mx-auto flex items-center justify-between px-4 py-4">
+    <a href="../../index.html" class="display font-black text-lg text-white">WORKS<span class="grad-text">.</span>STUDIO</a>
+    <a href="../../index.html#apps" class="text-sm text-zinc-400 hover:text-white transition">← アプリ一覧へ戻る</a>
+  </nav>
+</header>
+
+<!-- ヒーロー -->
+<section class="relative pt-32 pb-16 px-4 overflow-hidden">
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-pink-500/15 blur-[100px]"></div>
+  <div class="relative max-w-5xl mx-auto">
+    <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-pink-400/10 text-pink-300 border border-pink-400/30">店舗運営支援 × Google Apps Script</span>
+    <h1 class="text-3xl md:text-5xl font-black text-white mt-5">美容室 備品管理アプリ</h1>
+    <p class="grad-text font-bold mt-4 md:text-lg">スマホのフォーム入力だけで、在庫が勝手に合う。</p>
+    <p class="text-zinc-400 mt-5 leading-relaxed max-w-2xl text-sm md:text-base">
+      カラー剤・シャンプー・タオル——サロンの備品を、フォーム入力ひとつで出庫・入庫管理。
+      スプレッドシートに自動で記帳され、在庫数はリアルタイムで自動計算。棚卸しのたびに数が合わない悩みをなくします。
+    </p>
+    <a href="https://docs.google.com/spreadsheets/d/1R5B6eyecf7R0kRyT3q4C0g6QKJhPwLQkH3r6dhjiQgY/edit?gid=1002760996" target="_blank" rel="noopener" class="inline-block mt-7 px-8 py-3.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 text-zinc-950 font-black hover:opacity-90 transition">📊 実物のスプレッドシートを見る</a>
+    <p class="text-xs text-zinc-600 mt-2">Googleスプレッドシートが新しいタブで開きます</p>
+  </div>
+</section>
+
+<!-- 画面イメージ -->
+<section class="px-4 pb-16">
+  <div class="max-w-5xl mx-auto">
+    <!-- 実スクリーンショットに差し替え可: <img src="screenshot.png"> -->
+    <div class="rounded-3xl border border-white/10 bg-white/[.03] p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+      <!-- フォーム側 -->
+      <div class="rounded-2xl bg-zinc-900 border border-white/10 p-5 text-sm">
+        <p class="font-bold text-pink-300 mb-4">📦 備品の出し入れを記録</p>
+        <label class="block text-xs text-zinc-500 mb-1">品目</label>
+        <div class="bg-zinc-800 rounded px-3 py-2.5 text-zinc-200 mb-3">カラー剤（アッシュ系） ▾</div>
+        <label class="block text-xs text-zinc-500 mb-1">区分</label>
+        <div class="flex gap-2 mb-3">
+          <span class="flex-1 text-center bg-pink-500/30 border border-pink-400/50 rounded px-3 py-2 text-pink-200 font-bold">出庫</span>
+          <span class="flex-1 text-center bg-zinc-800 rounded px-3 py-2 text-zinc-400">入庫</span>
+        </div>
+        <label class="block text-xs text-zinc-500 mb-1">数量</label>
+        <div class="bg-zinc-800 rounded px-3 py-2.5 text-zinc-200 mb-4">2</div>
+        <div class="bg-gradient-to-r from-violet-500 to-cyan-400 text-zinc-950 font-black text-center rounded-full py-2.5">送信</div>
+      </div>
+      <!-- シート側 -->
+      <div class="rounded-2xl bg-zinc-900 border border-white/10 p-5 text-xs">
+        <div class="flex justify-between items-center mb-3">
+          <p class="font-bold text-emerald-300">📊 在庫シート（自動更新）</p>
+          <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 rounded-full px-2 py-0.5 text-[10px]">自動計算 ✓</span>
+        </div>
+        <div class="space-y-1.5 text-zinc-300">
+          <div class="grid grid-cols-3 gap-2 text-zinc-500 border-b border-white/10 pb-1"><span>品目</span><span class="text-right">直近の動き</span><span class="text-right">在庫数</span></div>
+          <div class="grid grid-cols-3 gap-2 border-b border-white/5 pb-1"><span>カラー剤（アッシュ）</span><span class="text-right text-pink-300">-2</span><span class="text-right font-bold text-white">14</span></div>
+          <div class="grid grid-cols-3 gap-2 border-b border-white/5 pb-1"><span>シャンプー 業務用</span><span class="text-right text-cyan-300">+10</span><span class="text-right font-bold text-white">18</span></div>
+          <div class="grid grid-cols-3 gap-2 border-b border-white/5 pb-1"><span>トリートメント</span><span class="text-right text-pink-300">-1</span><span class="text-right font-bold text-white">6</span></div>
+          <div class="grid grid-cols-3 gap-2"><span>フェイスタオル</span><span class="text-right text-pink-300">-4</span><span class="text-right font-bold text-amber-300">3 ⚠</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-zinc-600 mt-3">※ 画面はイメージです（架空サロンのデモデータ）</p>
+  </div>
+</section>
+
+<!-- 困りごと -->
+<section class="py-16 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">こんな「面倒」ありませんか？</h2>
+    <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">😩</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">棚卸しのたびに在庫数が合わず、犯人捜しみたいな空気になる</p></div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">📝</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">使った分をノートに書くルールが、忙しいと誰も守れない</p></div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">🛒</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">気づいたらカラー剤が切れていて、慌てて買いに走る</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 主な機能 -->
+<section class="py-16 px-4">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">主な機能</h2>
+    <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">📱</span>
+        <h3 class="font-bold text-white mt-3">フォームで10秒記録</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">品目・区分（出庫/入庫）・数量を選んで送信するだけ。スマホから施術の合間に記録できます。</p>
+      </div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">🔄</span>
+        <h3 class="font-bold text-white mt-3">スプレッドシートへ自動記帳</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">送信内容はGoogleスプレッドシートに自動で追記。いつ・誰が・何を動かしたかの履歴が残ります。</p>
+      </div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">🧮</span>
+        <h3 class="font-bold text-white mt-3">在庫数の自動計算</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">出庫・入庫の履歴から品目ごとの現在庫を自動集計。数えなくても、シートを開けば今の在庫がわかります。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 技術・ポイント -->
+<section class="py-16 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">技術と導入のポイント</h2>
+    <div class="mt-8 flex flex-wrap gap-2 text-xs font-bold">
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">Google Apps Script（GAS）</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">Googleスプレッドシート</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">フォーム入力</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">スマホ対応</span>
+    </div>
+    <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>Googleアカウントだけで動くので、サーバー代・月額費用がかかりません</li>
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>データは使い慣れたスプレッドシートに残るため、そのままExcel感覚で加工・印刷できます</li>
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>シート構成は「品目マスタ／在庫一覧／入出庫履歴／通知設定／処理ログ」。品目の追加はマスタに1行足すだけで、美容室以外（飲食店・教室・事務所の備品）にも応用できます</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 px-4 text-center">
+  <h2 class="text-2xl md:text-4xl font-black text-white">似たような「面倒」、ありませんか？</h2>
+  <p class="text-zinc-400 mt-4 text-sm md:text-base">在庫・備品・記録もの——仕組みにすれば、ラクになります。お気軽にご相談ください。</p>
+  <a href="../../index.html#contact" class="inline-block mt-8 px-10 py-4 rounded-full bg-white text-zinc-950 font-bold hover:bg-violet-200 transition">相談してみる →</a>
+</section>
+
+<footer class="py-10 px-4 border-t border-white/5 text-center text-xs text-zinc-600">
+  <p class="display font-black text-base text-white">WORKS<span class="grad-text">.</span>STUDIO</p>
+  <a href="../../index.html#apps" class="mt-3 inline-block grad-text font-bold hover:opacity-80">← アプリ一覧へ戻る</a>
+</footer>
+</body>
+</html>

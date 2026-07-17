@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORKS.STUDIO | 面倒な事務作業をアプリで自動化。伝わるホームページをデザイン。</title>
+<meta name="description" content="業務効率化アプリの開発とホームページ制作。見積・申告・シフト管理など、現場の「面倒」を動くカタチにします。">
+<!-- OGP（og:url と og:image は GitHub Pages 公開後に絶対URLへ差し替え） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="WORKS.STUDIO | アプリ開発 × Web制作">
+<meta property="og:description" content="面倒な事務作業をアプリで自動化。伝わるホームページをデザイン。">
+<meta property="og:site_name" content="WORKS.STUDIO">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body { font-family: 'Noto Sans JP', sans-serif; background: #09090f; }
+  .display { font-family: 'Montserrat', 'Noto Sans JP', sans-serif; }
+  .grad-text { background: linear-gradient(100deg, #a78bfa 0%, #e879f9 45%, #67e8f9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .noise::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* マーキー */
+  .marquee { overflow:hidden; }
+  .marquee-track { display:flex; gap:2rem; width:max-content; animation:marquee 28s linear infinite; }
+  @keyframes marquee { to { transform:translateX(-50%); } }
+  /* スクロール出現 */
+  .reveal { opacity:0; transform:translateY(32px); transition:opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-d1 { transition-delay:.1s; } .reveal-d2 { transition-delay:.2s; } .reveal-d3 { transition-delay:.3s; }
+  /* マウス追従グロー（PCのみ） */
+  #glow { position:fixed; width:480px; height:480px; border-radius:9999px; pointer-events:none; z-index:0;
+    background:radial-gradient(circle, rgba(139,92,246,.14) 0%, transparent 70%); transform:translate(-50%,-50%); transition:opacity .3s; opacity:0; }
+  @media (pointer:fine) { #glow { opacity:1; } }
+  /* ヒーローの巨大背景タイポ */
+  .bg-type { font-size:clamp(6rem, 22vw, 20rem); line-height:.85; letter-spacing:-0.04em;
+    color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.08); user-select:none; }
+  /* ヒーロー見出し: md以上は「面倒な事務作業をアプリで自動化。」が必ず1行に収まる可変サイズ */
+  @media (min-width: 768px) { .hero-title { font-size: min(3.75rem, 5.8vw); } }
+  .card-hover { transition:transform .5s cubic-bezier(.22,1,.36,1), border-color .5s, box-shadow .5s; }
+  .card-hover:hover { transform:translateY(-6px); border-color:rgba(167,139,250,.6); box-shadow:0 20px 60px -20px rgba(139,92,246,.35); }
+  #qr-mail img, #qr-mail canvas { border-radius:.5rem; }
+</style>
+</head>
+<body class="text-zinc-200 relative overflow-x-hidden">
+<div id="glow"></div>
+
+<!-- ナビ -->
+<header class="fixed top-0 inset-x-0 z-50 bg-[#09090f]/70 backdrop-blur-md border-b border-white/5">
+  <nav class="max-w-6xl mx-auto flex items-center justify-between px-4 py-4">
+    <a href="#top" class="display font-black text-lg tracking-tight text-white">WORKS<span class="grad-text">.</span>STUDIO</a>
+    <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <li><a href="#apps" class="text-zinc-400 hover:text-white transition">Apps</a></li>
+      <li><a href="#web" class="text-zinc-400 hover:text-white transition">Web Design</a></li>
+      <li><a href="#about" class="text-zinc-400 hover:text-white transition">About</a></li>
+      <li><a href="#flow" class="text-zinc-400 hover:text-white transition">Flow</a></li>
+      <li><a href="#contact" class="px-5 py-2.5 rounded-full bg-white text-zinc-950 font-bold hover:bg-violet-200 transition">Contact</a></li>
+    </ul>
+    <a href="#contact" class="md:hidden px-4 py-2 rounded-full bg-white text-zinc-950 text-sm font-bold">Contact</a>
+  </nav>
+</header>
+
+<!-- ヒーロー -->
+<section id="top" class="relative min-h-screen flex flex-col justify-center noise overflow-hidden">
+  <div class="absolute -top-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-violet-600/25 blur-[120px]"></div>
+  <div class="absolute top-1/3 -right-40 w-[32rem] h-[32rem] rounded-full bg-fuchsia-600/20 blur-[120px]"></div>
+  <div class="absolute -bottom-40 left-1/4 w-[30rem] h-[30rem] rounded-full bg-cyan-500/15 blur-[120px]"></div>
+  <div class="absolute inset-0 flex items-center overflow-hidden" aria-hidden="true">
+    <p class="display bg-type font-black whitespace-nowrap -ml-10">AUTOMATE<br>& DESIGN</p>
+  </div>
+
+  <div class="relative max-w-6xl mx-auto px-4 pt-32 pb-20 w-full">
+    <p class="reveal inline-flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-violet-300 border border-violet-500/40 bg-violet-500/10 rounded-full px-4 py-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>ご相談受付中 — APP DEVELOPMENT & WEB DESIGN
+    </p>
+    <h1 class="reveal reveal-d1 hero-title mt-8 text-4xl font-black leading-[1.25] text-white">
+      面倒な事務作業をアプリで<span class="grad-text">自動化</span>。<br class="hidden md:block">
+      伝わるホームページを<span class="grad-text">デザイン</span>。
+    </h1>
+    <p class="reveal reveal-d2 mt-8 text-zinc-400 md:text-lg leading-relaxed max-w-2xl">
+      シフト管理・見積作成・確定申告——現場の「手間」を聞き取り、動くカタチに落とし込みます。
+      小さなお店から中小企業まで、業務改善アプリの開発とホームページ制作を承ります。
+    </p>
+    <div class="reveal reveal-d3 mt-10 flex flex-col sm:flex-row gap-4">
+      <a href="#apps" class="group px-8 py-4 rounded-full bg-white text-zinc-950 font-bold text-center hover:bg-violet-200 transition">
+        開発アプリを見る <span class="inline-block group-hover:translate-x-1 transition">→</span>
+      </a>
+      <a href="#web" class="px-8 py-4 rounded-full border border-white/20 font-bold text-center hover:border-violet-400 hover:text-violet-300 transition">Web制作サンプルを見る</a>
+    </div>
+  </div>
+
+  <!-- マーキー -->
+  <div class="relative marquee border-y border-white/10 py-4 bg-white/[.02]">
+    <div class="marquee-track display font-extrabold text-sm tracking-[0.3em] text-zinc-500 uppercase">
+      <span>App Development</span><span class="text-violet-400">✦</span>
+      <span>Web Design</span><span class="text-fuchsia-400">✦</span>
+      <span>業務自動化</span><span class="text-cyan-400">✦</span>
+      <span>見積ドラフト生成</span><span class="text-violet-400">✦</span>
+      <span>青色申告支援</span><span class="text-fuchsia-400">✦</span>
+      <span>シフト管理</span><span class="text-cyan-400">✦</span>
+      <span>App Development</span><span class="text-violet-400">✦</span>
+      <span>Web Design</span><span class="text-fuchsia-400">✦</span>
+      <span>業務自動化</span><span class="text-cyan-400">✦</span>
+      <span>見積ドラフト生成</span><span class="text-violet-400">✦</span>
+      <span>青色申告支援</span><span class="text-fuchsia-400">✦</span>
+      <span>シフト管理</span><span class="text-cyan-400">✦</span>
+    </div>
+  </div>
+</section>
+
+<!-- 数字 -->
+<section class="relative py-16 px-4 border-b border-white/5">
+  <div class="max-w-5xl mx-auto grid grid-cols-3 gap-6 text-center">
+    <div class="reveal"><p class="display text-4xl md:text-6xl font-black text-white"><span class="counter" data-to="6">0</span><span class="grad-text text-2xl md:text-4xl">本</span></p><p class="text-xs md:text-sm text-zinc-500 mt-2 font-medium">自作の業務アプリ</p></div>
+    <div class="reveal reveal-d1"><p class="display text-4xl md:text-6xl font-black text-white"><span class="counter" data-to="6">0</span><span class="grad-text text-2xl md:text-4xl">種</span></p><p class="text-xs md:text-sm text-zinc-500 mt-2 font-medium">デザインサンプル</p></div>
+    <div class="reveal reveal-d2"><p class="display text-4xl md:text-6xl font-black text-white"><span class="counter" data-to="1">0</span><span class="grad-text text-2xl md:text-4xl">営業日</span></p><p class="text-xs md:text-sm text-zinc-500 mt-2 font-medium">以内にご返信</p></div>
+  </div>
+</section>
+
+<!-- 開発アプリ -->
+<section id="apps" class="relative py-24 px-4">
+  <div class="max-w-6xl mx-auto">
+    <p class="reveal display text-sm font-extrabold tracking-[0.3em] text-violet-400 uppercase">01 — Products</p>
+    <h2 class="reveal text-3xl md:text-5xl font-black text-white mt-3">開発アプリ</h2>
+    <p class="reveal text-zinc-400 mt-4 max-w-2xl">実際の業務課題から生まれた自作アプリ。「困った」を聞き取り、動くカタチにするのが得意です。</p>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-14">
+
+      <!-- シフト自動調整 -->
+      <a href="apps/bakery-schedule/index.html" class="reveal card-hover bg-white/[.03] border border-white/10 rounded-3xl overflow-hidden flex flex-col">
+        <div class="p-5 bg-gradient-to-br from-emerald-500/15 to-teal-500/5">
+          <!-- ミニ画面モック -->
+          <div class="rounded-xl bg-zinc-900 border border-white/10 p-3 text-[10px] leading-relaxed">
+            <p class="font-bold text-emerald-300 mb-2">💬 LINEの希望 → 📅 シフト表</p>
+            <div class="space-y-1.5">
+              <div class="ml-6 bg-emerald-500/30 border border-emerald-500/40 rounded-lg rounded-br-none px-2 py-1 text-emerald-100">火・金の夕方なら入れます！（ゆき）</div>
+              <div class="grid grid-cols-3 gap-1 text-center pt-1">
+                <div class="bg-zinc-800 rounded p-1">火<br><span class="text-cyan-300">ゆき・けんた</span></div>
+                <div class="bg-zinc-800 rounded p-1">水<br><span class="text-amber-300">みさき</span></div>
+                <div class="bg-zinc-800 rounded p-1">金<br><span class="text-cyan-300">ゆき・みさき</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 flex flex-col flex-1">
+          <span class="self-start text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">飲食・小売の店舗向け</span>
+          <h3 class="text-xl font-bold mt-3 text-white">シフト自動調整</h3>
+          <p class="text-zinc-400 text-sm mt-2 leading-relaxed flex-1">LINEで届く自由な文章のシフト希望を読み取り、定員とスタッフの相性を考慮して自動でシフト表に。店長の「組む時間」をなくします。</p>
+          <p class="grad-text text-sm font-bold mt-4">詳しく見る →</p>
+        </div>
+      </a>
+
+      <!-- 見積書ドラフト生成 -->
+      <a href="apps/quote-draft/index.html" class="reveal reveal-d1 card-hover bg-white/[.03] border border-white/10 rounded-3xl overflow-hidden flex flex-col">
+        <div class="p-5 bg-gradient-to-br from-sky-500/15 to-indigo-500/5">
+          <div class="rounded-xl bg-zinc-900 border border-white/10 p-3 text-[10px] leading-relaxed">
+            <div class="flex justify-between items-center mb-2"><p class="font-bold text-sky-300">📄 御見積書（ドラフト）</p><span class="bg-gradient-to-r from-violet-500 to-cyan-400 text-zinc-950 font-black rounded-full px-2 py-0.5 text-[9px]">AI生成 32秒</span></div>
+            <div class="space-y-1 text-zinc-300">
+              <div class="flex justify-between border-b border-white/10 pb-1"><span>制御盤 組立一式</span><span class="text-sky-200">¥480,000</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span>配線・試験 費用</span><span class="text-sky-200">¥120,000</span></div>
+              <div class="flex justify-between font-bold text-white pt-0.5"><span>合計（税抜）</span><span class="text-sky-300">¥600,000</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 flex flex-col flex-1">
+          <span class="self-start text-[11px] font-bold px-3 py-1 rounded-full bg-sky-400/10 text-sky-300 border border-sky-400/30">AI × 営業事務</span>
+          <h3 class="text-xl font-bold mt-3 text-white">見積書ドラフト生成</h3>
+          <p class="text-zinc-400 text-sm mt-2 leading-relaxed flex-1">引き合いメールと過去見積をAIが読み解き、たたき台を数十秒で作成。「見積に1時間」を「確認して微調整するだけ」に。</p>
+          <p class="grad-text text-sm font-bold mt-4">詳しく見る →</p>
+        </div>
+      </a>
+
+      <!-- 青色申告支援 -->
+      <a href="apps/aoiro-helper/index.html" class="reveal reveal-d2 card-hover bg-white/[.03] border border-white/10 rounded-3xl overflow-hidden flex flex-col">
+        <div class="p-5 bg-gradient-to-br from-emerald-500/15 to-teal-500/5">
+          <div class="rounded-xl bg-zinc-900 border border-white/10 p-3 text-[10px] leading-relaxed">
+            <div class="flex justify-between items-center mb-2"><p class="font-bold text-emerald-300">🧾 仕訳帳</p><span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 rounded-full px-2 py-0.5 text-[9px]">Excel出力 ✓</span></div>
+            <div class="space-y-1 text-zinc-300">
+              <div class="flex justify-between border-b border-white/10 pb-1"><span>7/02 消耗品費</span><span class="text-emerald-200">¥3,280</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span>7/05 旅費交通費</span><span class="text-emerald-200">¥1,140</span></div>
+              <div class="flex justify-between pb-0.5"><span>7/11 通信費</span><span class="text-emerald-200">¥5,980</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 flex flex-col flex-1">
+          <span class="self-start text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">個人事業主向け</span>
+          <h3 class="text-xl font-bold mt-3 text-white">青色申告支援</h3>
+          <p class="text-zinc-400 text-sm mt-2 leading-relaxed flex-1">レシート・請求書を取り込むだけで仕訳を自動作成し、帳簿をExcel出力。簿記の知識がなくても帳簿づけが完結します。</p>
+          <p class="grad-text text-sm font-bold mt-4">詳しく見る →</p>
+        </div>
+      </a>
+
+      <!-- 美容室 備品管理（GAS製） -->
+      <a href="apps/salon-inventory/index.html" class="reveal reveal-d3 card-hover bg-white/[.03] border border-white/10 rounded-3xl overflow-hidden flex flex-col">
+        <div class="p-5 bg-gradient-to-br from-pink-500/15 to-rose-500/5">
+          <div class="rounded-xl bg-zinc-900 border border-white/10 p-3 text-[10px] leading-relaxed">
+            <div class="flex justify-between items-center mb-2"><p class="font-bold text-pink-300">📦 在庫シート</p><span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 rounded-full px-2 py-0.5 text-[9px]">自動計算 ✓</span></div>
+            <div class="space-y-1 text-zinc-300">
+              <div class="flex justify-between border-b border-white/10 pb-1"><span>カラー剤（アッシュ）</span><span class="text-white font-bold">14</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span>シャンプー 業務用</span><span class="text-white font-bold">18</span></div>
+              <div class="flex justify-between pb-0.5"><span>フェイスタオル</span><span class="text-amber-300 font-bold">3 ⚠</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 flex flex-col flex-1">
+          <span class="self-start text-[11px] font-bold px-3 py-1 rounded-full bg-pink-400/10 text-pink-300 border border-pink-400/30">GAS × 店舗運営</span>
+          <h3 class="text-xl font-bold mt-3 text-white">美容室 備品管理</h3>
+          <p class="text-zinc-400 text-sm mt-2 leading-relaxed flex-1">フォーム入力だけで出庫・入庫をスプレッドシートに自動記帳し、在庫数を自動計算。「棚卸しで数が合わない」をなくします。</p>
+          <p class="grad-text text-sm font-bold mt-4">詳しく見る →</p>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- Web制作サンプル -->
+<section id="web" class="relative py-24 px-4 bg-white/[.02] border-y border-white/5 noise">
+  <div class="max-w-6xl mx-auto relative">
+    <p class="reveal display text-sm font-extrabold tracking-[0.3em] text-fuchsia-400 uppercase">02 — Web Design</p>
+    <h2 class="reveal text-3xl md:text-5xl font-black text-white mt-3">ホームページ制作サンプル</h2>
+    <p class="reveal text-zinc-400 mt-4 max-w-2xl">業種・目的に合わせてテイストを描き分けます。カードをクリックすると実際のページをご覧いただけます。</p>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-14">
+      <a href="works/design-01/index.html" class="reveal card-hover group rounded-3xl overflow-hidden border border-white/10 bg-white/[.03]">
+        <div class="h-44 bg-gradient-to-br from-amber-200 via-orange-300 to-amber-400 flex items-center justify-center relative overflow-hidden">
+          <span class="text-6xl group-hover:scale-125 transition duration-500">🍞</span>
+          <span class="absolute top-3 left-3 display text-[10px] font-extrabold tracking-widest bg-zinc-950/70 px-3 py-1 rounded-full text-amber-200">DESIGN 01</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-lg text-white">ベーカリーカフェ</h3>
+          <p class="text-sm text-zinc-400 mt-1">温かみのあるナチュラル系。飲食店・カフェ向け。</p>
+          <p class="grad-text text-sm font-bold mt-3 group-hover:translate-x-1 transition inline-block">View →</p>
+        </div>
+      </a>
+      <a href="works/design-02/index.html" class="reveal reveal-d1 card-hover group rounded-3xl overflow-hidden border border-white/10 bg-white/[.03]">
+        <div class="h-44 bg-gradient-to-br from-blue-900 via-blue-700 to-sky-400 flex items-center justify-center relative overflow-hidden">
+          <span class="text-6xl group-hover:scale-125 transition duration-500">🏢</span>
+          <span class="absolute top-3 left-3 display text-[10px] font-extrabold tracking-widest bg-zinc-950/70 px-3 py-1 rounded-full text-sky-200">DESIGN 02</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-lg text-white">士業・コーポレート</h3>
+          <p class="text-sm text-zinc-400 mt-1">信頼感を重視した誠実系。税理士・法律事務所向け。</p>
+          <p class="grad-text text-sm font-bold mt-3 group-hover:translate-x-1 transition inline-block">View →</p>
+        </div>
+      </a>
+      <a href="works/design-03/index.html" class="reveal reveal-d2 card-hover group rounded-3xl overflow-hidden border border-white/10 bg-white/[.03]">
+        <div class="h-44 bg-gradient-to-br from-slate-900 via-purple-800 to-cyan-500 flex items-center justify-center relative overflow-hidden">
+          <span class="text-6xl group-hover:scale-125 transition duration-500">🚀</span>
+          <span class="absolute top-3 left-3 display text-[10px] font-extrabold tracking-widest bg-zinc-950/70 px-3 py-1 rounded-full text-purple-200">DESIGN 03</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-lg text-white">SaaS・テック系LP</h3>
+          <p class="text-sm text-zinc-400 mt-1">ダーク×グラデーションの先進系。IT製品向け。</p>
+          <p class="grad-text text-sm font-bold mt-3 group-hover:translate-x-1 transition inline-block">View →</p>
+        </div>
+      </a>
+      <a href="works/design-04/index.html" class="reveal card-hover group rounded-3xl overflow-hidden border border-white/10 bg-white/[.03]">
+        <div class="h-44 bg-gradient-to-br from-rose-200 via-pink-300 to-rose-400 flex items-center justify-center relative overflow-hidden">
+          <span class="text-6xl group-hover:scale-125 transition duration-500">🌸</span>
+          <span class="absolute top-3 left-3 display text-[10px] font-extrabold tracking-widest bg-zinc-950/70 px-3 py-1 rounded-full text-rose-200">DESIGN 04</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-lg text-white">美容サロン</h3>
+          <p class="text-sm text-zinc-400 mt-1">余白と細字のエレガント系。サロン・エステ向け。</p>
+          <p class="grad-text text-sm font-bold mt-3 group-hover:translate-x-1 transition inline-block">View →</p>
+        </div>
+      </a>
+      <a href="works/design-05/index.html" class="reveal reveal-d1 card-hover group rounded-3xl overflow-hidden border border-white/10 bg-white/[.03]">
+        <div class="h-44 bg-gradient-to-br from-zinc-800 via-zinc-900 to-yellow-500 flex items-center justify-center relative overflow-hidden">
+          <span class="text-6xl group-hover:scale-125 transition duration-500">💪</span>
+          <span class="absolute top-3 left-3 display text-[10px] font-extrabold tracking-widest bg-zinc-950/70 px-3 py-1 rounded-full text-yellow-200">DESIGN 05</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-lg text-white">フィットネスジム</h3>
+          <p class="text-sm text-zinc-400 mt-1">極太タイポのボールド系。ジム・スポーツ向け。</p>
+          <p class="grad-text text-sm font-bold mt-3 group-hover:translate-x-1 transition inline-block">View →</p>
+        </div>
+      </a>
+      <a href="works/design-06/index.html" class="reveal reveal-d2 card-hover group rounded-3xl overflow-hidden border border-white/10 bg-white/[.03]">
+        <div class="h-44 bg-gradient-to-br from-emerald-950 via-emerald-800 to-yellow-600 flex items-center justify-center relative overflow-hidden">
+          <span class="text-6xl group-hover:scale-125 transition duration-500">🏘️</span>
+          <span class="absolute top-3 left-3 display text-[10px] font-extrabold tracking-widest bg-zinc-950/70 px-3 py-1 rounded-full text-yellow-100">DESIGN 06</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-lg text-white">不動産</h3>
+          <p class="text-sm text-zinc-400 mt-1">深緑×金の高級感ある明朝系。不動産・住宅会社向け。</p>
+          <p class="grad-text text-sm font-bold mt-3 group-hover:translate-x-1 transition inline-block">View →</p>
+        </div>
+      </a>
+      <div class="reveal rounded-3xl border-2 border-dashed border-white/15 flex flex-col items-center justify-center p-8 text-center">
+        <span class="text-4xl">✨</span>
+        <h3 class="font-bold text-lg text-white mt-3">あなたのお店のHPも</h3>
+        <p class="text-sm text-zinc-400 mt-1">業種・イメージに合わせてオーダーメイドで制作します。</p>
+        <a href="#contact" class="mt-4 text-sm font-bold grad-text hover:opacity-80">相談してみる →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="relative py-24 px-4">
+  <div class="max-w-5xl mx-auto grid md:grid-cols-[auto_1fr] gap-10 items-center">
+    <div class="reveal w-40 h-40 md:w-52 md:h-52 mx-auto rounded-full bg-gradient-to-br from-violet-500/40 via-fuchsia-500/30 to-cyan-400/30 border border-white/10 flex items-center justify-center text-7xl">🛠️</div>
+    <div>
+      <p class="reveal display text-sm font-extrabold tracking-[0.3em] text-cyan-400 uppercase">03 — About</p>
+      <h2 class="reveal text-3xl md:text-4xl font-black text-white mt-3">現場の「面倒」を、動くカタチに。</h2>
+      <p class="reveal text-zinc-400 mt-5 leading-loose text-sm md:text-base">
+        はじめまして。業務改善アプリの開発とホームページ制作を行う個人クリエイターです。<br>
+        自分自身の事務作業（見積・申告・スケジュール管理）を自動化するところから開発を始めました。だからこそ「現場のどこが面倒か」を、使う人の目線で聞き取れます。<br>
+        難しい専門用語は使いません。「こういうことができたら楽なのに」をそのままお聞かせください。
+      </p>
+      <ul class="reveal mt-6 flex flex-wrap gap-2 text-xs font-bold">
+        <li class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">Python / デスクトップアプリ</li>
+        <li class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">AI活用（文書読取・自動生成）</li>
+        <li class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">HTML / CSS / レスポンシブ</li>
+        <li class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">Excel連携・自動化</li>
+        <li class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">返信は1営業日以内</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 制作の流れ -->
+<section id="flow" class="relative py-24 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-6xl mx-auto">
+    <p class="reveal display text-sm font-extrabold tracking-[0.3em] text-violet-400 uppercase">04 — Flow</p>
+    <h2 class="reveal text-3xl md:text-5xl font-black text-white mt-3">制作の流れ</h2>
+    <div class="grid md:grid-cols-4 gap-6 mt-14">
+      <div class="reveal relative bg-white/[.03] border border-white/10 rounded-3xl p-6">
+        <span class="display text-5xl font-black grad-text">01</span>
+        <h3 class="font-bold text-white mt-4">ヒアリング</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">お困りごと・目的・ご予算を伺います。オンラインでOK、初回相談は無料です。</p>
+      </div>
+      <div class="reveal reveal-d1 relative bg-white/[.03] border border-white/10 rounded-3xl p-6">
+        <span class="display text-5xl font-black grad-text">02</span>
+        <h3 class="font-bold text-white mt-4">ご提案・お見積り</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">画面イメージや機能一覧を添えて、具体的なプランと費用をご提示します。</p>
+      </div>
+      <div class="reveal reveal-d2 relative bg-white/[.03] border border-white/10 rounded-3xl p-6">
+        <span class="display text-5xl font-black grad-text">03</span>
+        <h3 class="font-bold text-white mt-4">制作・開発</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">途中経過を随時共有しながら進めます。修正のご要望にも柔軟に対応します。</p>
+      </div>
+      <div class="reveal reveal-d3 relative bg-white/[.03] border border-white/10 rounded-3xl p-6">
+        <span class="display text-5xl font-black grad-text">04</span>
+        <h3 class="font-bold text-white mt-4">納品・サポート</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">納品後の軽微な修正や操作のご質問にも対応。長いお付き合いを大切にします。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="relative py-24 px-4 noise overflow-hidden">
+  <div class="absolute -bottom-40 -right-32 w-[34rem] h-[34rem] rounded-full bg-violet-600/20 blur-[120px]"></div>
+  <div class="relative max-w-5xl mx-auto">
+    <p class="reveal display text-sm font-extrabold tracking-[0.3em] text-fuchsia-400 uppercase text-center">05 — Contact</p>
+    <h2 class="reveal text-3xl md:text-5xl font-black text-white mt-3 text-center">まずは、お気軽に。</h2>
+    <p class="reveal text-zinc-400 mt-4 text-center leading-relaxed">「こんなことできる？」の段階で大丈夫です。ご都合のよい方法でご連絡ください。</p>
+
+    <div class="grid md:grid-cols-3 gap-6 mt-14">
+      <!-- メール -->
+      <div class="reveal card-hover bg-white/[.03] border border-white/10 rounded-3xl p-8 text-center flex flex-col items-center">
+        <span class="text-4xl">✉️</span>
+        <h3 class="font-bold text-white mt-4">メールで相談</h3>
+        <p class="text-xs text-zinc-500 mt-2">1営業日以内にご返信します</p>
+        <a id="mail-link" href="mailto:contact@example.com" class="mt-5 text-sm font-bold grad-text break-all hover:opacity-80">contact@example.com</a>
+        <button id="copy-mail" class="mt-3 text-xs px-4 py-2 rounded-full border border-white/15 text-zinc-300 hover:border-violet-400 hover:text-violet-300 transition">アドレスをコピー</button>
+      </div>
+      <!-- QR -->
+      <div class="reveal reveal-d1 card-hover bg-white/[.03] border border-white/10 rounded-3xl p-8 text-center flex flex-col items-center">
+        <span class="text-4xl">📱</span>
+        <h3 class="font-bold text-white mt-4">スマホから</h3>
+        <p class="text-xs text-zinc-500 mt-2">QRコードを読み取るとメール作成画面が開きます</p>
+        <div id="qr-mail" class="mt-5 bg-white p-3 rounded-xl"></div>
+      </div>
+      <!-- クラウドソーシング -->
+      <div class="reveal reveal-d2 card-hover bg-white/[.03] border border-white/10 rounded-3xl p-8 text-center flex flex-col items-center">
+        <span class="text-4xl">🤝</span>
+        <h3 class="font-bold text-white mt-4">クラウドソーシング経由</h3>
+        <p class="text-xs text-zinc-500 mt-2">各サービスのプロフィールからもご依頼いただけます</p>
+        <!-- href はプロフィールURL確定後に差し替え -->
+        <div class="mt-5 flex flex-col gap-3 w-full">
+          <a href="#" class="text-sm font-bold px-4 py-2.5 rounded-full border border-white/15 text-zinc-200 hover:border-violet-400 hover:text-violet-300 transition">クラウドワークス</a>
+          <a href="#" class="text-sm font-bold px-4 py-2.5 rounded-full border border-white/15 text-zinc-200 hover:border-violet-400 hover:text-violet-300 transition">ココナラ</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer class="relative py-12 px-4 border-t border-white/5 text-center">
+  <p class="display font-black text-xl text-white">WORKS<span class="grad-text">.</span>STUDIO</p>
+  <p class="mt-2 text-xs text-zinc-500">業務効率化アプリ開発・ホームページ制作</p>
+  <p class="mt-6 text-xs text-zinc-600">&copy; 2026 WORKS.STUDIO All Rights Reserved.</p>
+</footer>
+
+<script>
+  // ===== 差し替え用設定（公開前にここだけ変更すればOK） =====
+  const CONFIG = {
+    email: 'contact@example.com',        // 公開用メールアドレス
+    qrTarget: 'mailto:contact@example.com', // QRの飛び先（メール作成 or サイトURL）
+  };
+
+  // メールリンク反映
+  const mailLink = document.getElementById('mail-link');
+  mailLink.href = 'mailto:' + CONFIG.email;
+  mailLink.textContent = CONFIG.email;
+
+  // コピーボタン
+  document.getElementById('copy-mail').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(CONFIG.email); e.target.textContent = 'コピーしました ✓'; }
+    catch { e.target.textContent = CONFIG.email; }
+    setTimeout(() => e.target.textContent = 'アドレスをコピー', 2000);
+  });
+
+  // QRコード生成（CDN読込失敗時はカードごと非表示）
+  try {
+    new QRCode(document.getElementById('qr-mail'), { text: CONFIG.qrTarget, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M });
+  } catch { document.getElementById('qr-mail').closest('.card-hover').style.display = 'none'; }
+
+  // スクロール出現
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 数字カウントアップ
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target, to = +el.dataset.to, dur = 900, t0 = performance.now();
+      const tick = (t) => {
+        const p = Math.min((t - t0) / dur, 1);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      cio.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.counter').forEach(el => cio.observe(el));
+
+  // マウス追従グロー
+  const glow = document.getElementById('glow');
+  window.addEventListener('pointermove', (e) => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; }, { passive: true });
+</script>
+</body>
+</html>

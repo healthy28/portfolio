@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青色申告支援アプリ | WORKS.STUDIO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans JP', sans-serif; background: #09090f; }
+  .display { font-family: 'Montserrat', 'Noto Sans JP', sans-serif; }
+  .grad-text { background: linear-gradient(100deg, #a78bfa 0%, #e879f9 45%, #67e8f9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+</head>
+<body class="text-zinc-200">
+
+<header class="fixed top-0 inset-x-0 z-50 bg-[#09090f]/70 backdrop-blur-md border-b border-white/5">
+  <nav class="max-w-5xl mx-auto flex items-center justify-between px-4 py-4">
+    <a href="../../index.html" class="display font-black text-lg text-white">WORKS<span class="grad-text">.</span>STUDIO</a>
+    <a href="../../index.html#apps" class="text-sm text-zinc-400 hover:text-white transition">← アプリ一覧へ戻る</a>
+  </nav>
+</header>
+
+<!-- ヒーロー -->
+<section class="relative pt-32 pb-16 px-4 overflow-hidden">
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/15 blur-[100px]"></div>
+  <div class="relative max-w-5xl mx-auto">
+    <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">個人事業主向け</span>
+    <h1 class="text-3xl md:text-5xl font-black text-white mt-5">青色申告支援アプリ</h1>
+    <p class="grad-text font-bold mt-4 md:text-lg">レシートを取り込むだけで、帳簿ができていく。</p>
+    <p class="text-zinc-400 mt-5 leading-relaxed max-w-2xl text-sm md:text-base">
+      レシート・請求書などの証憑を取り込むと、日付・金額・勘定科目を自動判定して仕訳を作成。
+      仕訳帳・総勘定元帳はExcelで一括出力。簿記の知識がなくても、青色申告の帳簿づけがひとりで完結します。
+    </p>
+    <a href="demo.html" class="inline-block mt-7 px-8 py-3.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 text-zinc-950 font-black hover:opacity-90 transition">▶ ブラウザでデモを試す</a>
+    <p class="text-xs text-zinc-600 mt-2">科目の自動判定とCSV出力をそのまま体験できます</p>
+  </div>
+</section>
+
+<!-- 画面イメージ -->
+<section class="px-4 pb-16">
+  <div class="max-w-5xl mx-auto">
+    <!-- 実スクリーンショットに差し替え可: <img src="screenshot.png"> -->
+    <div class="rounded-3xl border border-white/10 bg-white/[.03] p-6 md:p-10 grid md:grid-cols-[1fr_auto_1fr] gap-6 items-center">
+      <!-- 入力: 証憑 -->
+      <div class="rounded-2xl bg-zinc-900 border border-white/10 p-5 text-xs">
+        <p class="font-bold text-zinc-400 mb-3">🧾 証憑を取り込み</p>
+        <div class="bg-zinc-800/60 rounded-lg p-3 text-zinc-300 leading-relaxed border border-dashed border-zinc-600 text-center">
+          <p class="text-2xl">📷</p>
+          <p class="mt-1">レシート画像を<br>ドラッグ＆ドロップ</p>
+        </div>
+        <div class="mt-3 bg-zinc-800/60 rounded-lg p-3 text-zinc-300">
+          <p class="text-zinc-500 text-[10px]">読み取り結果</p>
+          <p class="mt-1">○○文具店 ｜ 7/02 ｜ ¥3,280</p>
+          <p class="text-emerald-300 mt-0.5">→ 勘定科目: 消耗品費（自動判定）</p>
+        </div>
+      </div>
+      <!-- 矢印 -->
+      <div class="text-center">
+        <span class="inline-block bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-black rounded-full px-4 py-2 text-xs whitespace-nowrap">自動仕訳 ⚡</span>
+        <p class="display text-3xl grad-text font-black mt-2 rotate-90 md:rotate-0">→</p>
+      </div>
+      <!-- 出力: 帳簿 -->
+      <div class="rounded-2xl bg-zinc-900 border border-white/10 p-5 text-xs">
+        <div class="flex justify-between items-center mb-3"><p class="font-bold text-emerald-300">📊 仕訳帳</p><span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 rounded-full px-2 py-0.5 text-[10px]">Excel一括出力 ✓</span></div>
+        <div class="space-y-1.5 text-zinc-300">
+          <div class="grid grid-cols-3 gap-2 text-zinc-500 border-b border-white/10 pb-1"><span>日付</span><span>科目</span><span class="text-right">金額</span></div>
+          <div class="grid grid-cols-3 gap-2 border-b border-white/5 pb-1"><span>7/02</span><span>消耗品費</span><span class="text-right text-emerald-200">¥3,280</span></div>
+          <div class="grid grid-cols-3 gap-2 border-b border-white/5 pb-1"><span>7/05</span><span>旅費交通費</span><span class="text-right text-emerald-200">¥1,140</span></div>
+          <div class="grid grid-cols-3 gap-2"><span>7/11</span><span>通信費</span><span class="text-right text-emerald-200">¥5,980</span></div>
+        </div>
+        <p class="text-[10px] text-zinc-500 mt-3">仕訳帳・総勘定元帳・科目別集計を出力</p>
+      </div>
+    </div>
+    <p class="text-center text-xs text-zinc-600 mt-3">※ 画面はイメージです（デモデータ）</p>
+  </div>
+</section>
+
+<!-- 困りごと -->
+<section class="py-16 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">こんな「面倒」ありませんか？</h2>
+    <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">🗃</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">レシートを封筒に溜め込んで、申告直前の2月に泣きながら入力している</p></div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">❓</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">「この支出、勘定科目は何？」で毎回検索して手が止まる</p></div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6"><span class="text-2xl">💸</span><p class="text-sm text-zinc-300 mt-3 leading-relaxed">会計ソフトの月額料金が、売上規模に対して重く感じる</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 主な機能 -->
+<section class="py-16 px-4">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">主な機能</h2>
+    <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">📷</span>
+        <h3 class="font-bold text-white mt-3">取り込みは3方式</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">レシート画像のOCR読み取り・銀行/カード明細CSVの取込・手入力に対応。日付・金額・支払先を自動で整理します。</p>
+      </div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">✏️</span>
+        <h3 class="font-bold text-white mt-3">2段階の科目推定＋人が確定</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">キーワードルールを優先し、不一致分だけAIが推定。信頼度と根拠を添えて表示し、人が確認・修正して確定する安全設計です。</p>
+      </div>
+      <div class="bg-white/[.03] border border-white/10 rounded-2xl p-6">
+        <span class="text-3xl">📊</span>
+        <h3 class="font-bold text-white mt-3">複式仕訳→Excel一括出力</h3>
+        <p class="text-sm text-zinc-400 mt-2 leading-relaxed">確定した取引は複式簿記の仕訳に自動変換。仕訳帳・総勘定元帳・損益集計・月次推移をExcelで一括出力し、家事按分・白色申告にも対応します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 技術 -->
+<section class="py-16 px-4 bg-white/[.02] border-y border-white/5">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-black text-white">技術と導入のポイント</h2>
+    <div class="mt-8 flex flex-wrap gap-2 text-xs font-bold">
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">Python / PySide6 デスクトップアプリ</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">AI文書読取</span>
+      <span class="px-3 py-1.5 rounded-full border border-white/15 text-zinc-300">Excel出力</span>
+    </div>
+    <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>デスクトップアプリなので、帳簿・証憑データはすべて自分のPCの中。クラウドに預けたくない方に向いています</li>
+      <li class="flex gap-3"><span class="grad-text font-black">✓</span>月額課金なし。「経理にお金をかけたくない」小規模事業のための設計です</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 px-4 text-center">
+  <h2 class="text-2xl md:text-4xl font-black text-white">似たような「面倒」、ありませんか？</h2>
+  <p class="text-zinc-400 mt-4 text-sm md:text-base">領収書・経費・書類整理——溜まる前に、仕組みで解決しませんか。お気軽にご相談ください。</p>
+  <a href="../../index.html#contact" class="inline-block mt-8 px-10 py-4 rounded-full bg-white text-zinc-950 font-bold hover:bg-violet-200 transition">相談してみる →</a>
+</section>
+
+<footer class="py-10 px-4 border-t border-white/5 text-center text-xs text-zinc-600">
+  <p class="display font-black text-base text-white">WORKS<span class="grad-text">.</span>STUDIO</p>
+  <a href="../../index.html#apps" class="mt-3 inline-block grad-text font-bold hover:opacity-80">← アプリ一覧へ戻る</a>
+</footer>
+</body>
+</html>

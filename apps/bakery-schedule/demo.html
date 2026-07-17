@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シフト自動調整デモ｜LINEの希望を自動でシフト表に</title>
+<style>
+  :root{
+    --line-green:#06c755; --line-bg:#7494c0; --bubble-staff:#06c755;
+    --bubble-store:#ffffff; --ink:#1f2733; --muted:#6b7785;
+    --line-board:#e6ebf2; --accent:#2563eb; --danger:#e0245e;
+    --ok:#0a8f44; --soft-ok:#eef9f1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    background:#f3f5f8;color:var(--ink);}
+  header{background:#fff;border-bottom:1px solid #e2e8f0;padding:16px 24px;}
+  header h1{margin:0;font-size:19px}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .wrap{display:flex;gap:18px;padding:18px;max-width:1180px;margin:0 auto;align-items:flex-start;flex-wrap:wrap}
+  .panel{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+
+  /* ---- LINE chat ---- */
+  .chat{flex:1 1 380px;min-width:340px;display:flex;flex-direction:column;height:620px}
+  .chat-head{background:var(--line-green);color:#fff;padding:12px 16px;font-weight:600}
+  .chat-head small{display:block;font-weight:400;opacity:.9;font-size:12px}
+  .messages{flex:1;background:var(--line-bg);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .msg.staff{align-self:flex-end;background:var(--bubble-staff);color:#fff;border-bottom-right-radius:4px}
+  .msg.store{align-self:flex-start;background:var(--bubble-store);color:var(--ink);border-bottom-left-radius:4px}
+  .msg .who{font-size:11px;opacity:.7;margin-bottom:2px}
+  .compose{background:#fff;border-top:1px solid #eef1f5;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .compose .row{display:flex;gap:8px}
+  .compose input[type=text],.compose select{border:1px solid #d8dee7;border-radius:20px;padding:9px 14px;font-size:14px;outline:none;background:#fff}
+  .compose input[type=text]:focus,.compose select:focus{border-color:var(--line-green)}
+  #msgInput{flex:1;min-width:0}
+  .staff-tools{display:grid;grid-template-columns:minmax(150px,190px) 1fr;gap:8px;align-items:start}
+  .sender-wrap{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);font-weight:600}
+  .sender-wrap select{width:100%;color:var(--ink);font-weight:600}
+  .staff-add{display:flex;gap:6px}
+  .staff-add input{flex:1;min-width:120px}
+  .mini-btn{border:none;border-radius:18px;background:#eef6f0;color:#0a8f44;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .mini-btn:hover{background:#e0f0e6}
+  .staff-list{display:flex;gap:6px;flex-wrap:wrap}
+  .staff-pill{border:1px solid #d8dee7;background:#fff;color:#334155;border-radius:999px;padding:5px 9px;font-size:12px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+  .staff-pill.active{border-color:#9adbb5;background:#e7f7ed;color:#0a8f44;font-weight:700}
+  .staff-pill.assigned::after{content:"確定済";font-size:10px;color:#64748b;font-weight:400}
+  .staff-remove{border:none;background:transparent;color:#94a3b8;cursor:pointer;padding:0;font-size:13px;line-height:1}
+  .staff-remove:hover{color:var(--danger)}
+  .send{background:var(--line-green);color:#fff;border:none;border-radius:20px;padding:0 18px;font-weight:600;cursor:pointer;font-size:14px}
+  .send:hover{filter:brightness(1.05)}
+  .samples{display:flex;gap:6px;flex-wrap:wrap}
+  .samples button{background:#eef6f0;border:1px solid #cfe7d8;color:#0a8f44;border-radius:14px;padding:5px 10px;font-size:12px;cursor:pointer}
+  .samples button:hover{background:#e0f0e6}
+
+  /* ---- board ---- */
+  .board{flex:1 1 420px;min-width:380px;padding:18px}
+  .board h2{margin:0 0 4px;font-size:16px}
+  .board .sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--line-board);padding:8px;text-align:center;vertical-align:top}
+  th{background:#f7f9fc;font-weight:600}
+  th.sat{color:#2563eb}th.sun{color:#e0245e}
+  .cap-in{width:46px;text-align:center;border:1px solid #d8dee7;border-radius:6px;padding:3px}
+  .slot{min-height:64px}
+  .chip{display:inline-block;background:#e8f3ff;color:#1d4ed8;border-radius:10px;padding:2px 8px;margin:2px;font-size:12.5px}
+  .slot.full{background:#fff3f5}
+  .count{font-size:11px;color:var(--muted);margin-top:4px}
+  .count.ok{color:#0a8f44}.count.full{color:var(--danger)}
+  .actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{background:#eef1f5;color:#334155}
+  .btn:disabled{opacity:.48;cursor:not-allowed;filter:none}
+  .btn:hover{filter:brightness(1.04)}
+  .file-btn{display:inline-flex;align-items:center;justify-content:center}
+  .file-btn input{display:none}
+  .save-line{margin-top:8px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .save-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+  .legend{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .batch-box{margin-top:14px;border:1px solid #e6ebf2;border-radius:8px;background:#f8fafc;padding:12px}
+  .batch-box h3{margin:0 0 4px;font-size:14px}
+  .request-list{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+  .request-item{display:grid;grid-template-columns:88px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #e6ebf2;border-radius:8px;padding:8px;font-size:13px}
+  .request-item strong{font-size:13px}
+  .request-days{color:#334155}
+  .request-status{font-size:11px;color:var(--muted);grid-column:2/-1}
+  .request-status.done{color:#0a8f44}
+  .request-status.wait{color:#b45309}
+  .request-remove{border:none;background:#f1f5f9;color:#64748b;border-radius:6px;cursor:pointer;padding:4px 7px}
+  .request-remove:hover{color:var(--danger);background:#feecef}
+  .command-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .command-row input{flex:1;min-width:160px;border:1px solid #d8dee7;border-radius:8px;padding:8px 10px;font-size:13px}
+  .batch-status{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .integration{flex:1 1 100%;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+  .integration h2{margin:0 0 4px;font-size:16px}
+  .integration p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .status-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .status-pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;background:#f1f5f9;color:#475569}
+  .status-pill.warn{background:#fff7ed;color:#b45309}
+  .status-pill.ok{background:#eef9f1;color:#0a8f44}
+  .integration-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+  /* ---- compatibility ---- */
+  .compat{flex:1 1 100%;padding:18px}
+  .compat h2{margin:0 0 4px;font-size:16px}
+  .compat .sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+  .compat-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .compat-form input,.compat-form select{border:1px solid #d8dee7;border-radius:8px;padding:7px 10px;font-size:13px}
+  .compat-form input{width:120px}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:13px;margin-left:auto;color:#334155}
+  .pair-list{display:flex;flex-direction:column;gap:6px}
+  .pair{display:flex;align-items:center;gap:8px;font-size:13.5px;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:8px;padding:6px 10px;width:fit-content}
+  .pair.good{border-color:#bfe6cf;background:#eef9f1}
+  .pair.bad{border-color:#f3c7d2;background:#fdeef2}
+  .pair .x{cursor:pointer;color:#94a3b8;border:none;background:none;font-size:15px}
+  .pair .x:hover{color:var(--danger)}
+  .chip.good{background:#e3f6ea;color:#0a8f44}
+  .chip.bad{background:#fde8ee;color:#c01d4b}
+  .chip{display:inline-flex;align-items:center;gap:4px}
+  .chip-remove{width:16px;height:16px;border:none;border-radius:50%;background:rgba(255,255,255,.72);
+    color:inherit;cursor:pointer;font-size:12px;line-height:16px;padding:0}
+  .chip-remove:hover{background:#fff}
+  .warn-row{font-size:11.5px;color:#c01d4b;margin-top:2px}
+
+  /* ---- role tags (誰が使うか) ---- */
+  .role{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+    padding:4px 10px;border-radius:20px;margin-bottom:10px}
+  .role.staff{background:#e7f7ed;color:#0a8f44}
+  .role.manager{background:#e8f0ff;color:#1d4ed8}
+  .role small{font-weight:400;opacity:.85}
+  .panel-pad{padding:14px 14px 0}
+  .demo-page{display:none;min-height:100vh;background:#f3f5f8;padding:24px}
+  .demo-page.active{display:block}
+  .demo-card{max-width:760px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:28px}
+  .demo-kicker{display:inline-flex;align-items:center;background:#eef6f0;color:#0a8f44;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;margin-bottom:12px}
+  .demo-card h2{font-size:22px;margin:0 0 10px}
+  .demo-card p{font-size:14px;line-height:1.8;color:#334155;margin:0 0 14px}
+  .demo-card ul{margin:0 0 18px;padding-left:20px;color:#334155;font-size:14px;line-height:1.8}
+  .demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .demo-note{background:#f8fafc;border:1px solid #e6ebf2;border-radius:8px;padding:12px;margin-top:16px}
+  .setup-list{display:grid;gap:10px;margin-top:14px}
+  .setup-step{border:1px solid #e6ebf2;border-radius:8px;padding:12px;background:#fff}
+  .setup-step strong{display:block;font-size:14px;margin-bottom:4px}
+  .setup-step span{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .mock-field{margin-top:8px;border:1px dashed #cbd5e1;background:#f8fafc;border-radius:8px;padding:9px 10px;color:#475569;font-size:12px;font-family:Consolas,monospace;word-break:break-all}
+
+  @media (max-width: 760px){
+    header{padding:12px 14px}
+    header h1{font-size:17px}
+    .wrap{padding:10px;gap:10px}
+    .chat,.board,.compat{flex-basis:100%;min-width:0;width:100%}
+    .chat{height:70vh;min-height:520px}
+    .board{padding:14px;overflow-x:auto}
+    table{min-width:560px}
+    .msg{max-width:86%}
+    .staff-tools{grid-template-columns:1fr}
+    .compose .row{flex-wrap:wrap}
+    .send{height:38px}
+    .toggle{margin-left:0;width:100%}
+    .actions .btn,.file-btn{flex:1 1 150px}
+    .integration{grid-template-columns:1fr}
+    .integration-actions{justify-content:flex-start}
+    .demo-page{padding:12px}
+    .demo-card{padding:20px}
+    .request-item{grid-template-columns:1fr auto}
+    .request-days,.request-status{grid-column:1/-1}
+    .compat-form input,.compat-form select{flex:1 1 140px}
+  }
+  @media (max-width: 480px){
+    .compose .row{display:grid;grid-template-columns:1fr auto}
+    .staff-add{display:grid;grid-template-columns:1fr auto}
+    .samples button{flex:1 1 auto}
+    .send{padding:0 14px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🗓️ シフト自動調整デモ</h1>
+  <p><b style="color:#0a8f44">複数名のスタッフ</b>がLINE風チャットで希望を送り、<b style="color:#1d4ed8">店長</b>が定員と相性を決めて自動でシフトが組まれます。（完全オフライン・送信される情報はありません）</p>
+</header>
+
+<div class="wrap">
+  <div class="panel integration">
+    <div>
+      <span class="role manager">🔌 LINE連携の手前 <small>受信Webhookの動きをデモで確認</small></span>
+      <h2>社員から届いたLINEを取り込む想定のデモ</h2>
+      <p>本番ではLINEのWebhookが社員メッセージを受け取ります。このデモでは外部接続を行わず、届いた想定のメッセージをブラウザ内で取り込みます。</p>
+      <div class="status-pills">
+        <span class="status-pill warn">Webhook未接続</span>
+        <span class="status-pill ok">フロントエンドのみ</span>
+        <span class="status-pill">外部送信なし</span>
+      </div>
+    </div>
+    <div class="integration-actions">
+      <button class="btn primary" id="simulateInboundBtn">社員LINE受信をシミュレーション</button>
+      <button class="btn ghost" id="startApiSetupBtn">API連携設定を開始</button>
+    </div>
+  </div>
+
+  <!-- LINE chat -->
+  <div class="panel chat">
+    <div class="panel-pad"><span class="role staff">👤 スタッフが使う <small>LINEで希望を送る</small></span></div>
+    <div class="chat-head">店長（自動応答）<small>送信者を選んで、出社日希望メッセージを送れます</small></div>
+    <div class="messages" id="messages"></div>
+    <div class="compose">
+      <div class="staff-tools">
+        <label class="sender-wrap">送信するスタッフ
+          <select id="sender"></select>
+        </label>
+        <div>
+          <div class="staff-add">
+            <input type="text" id="staffName" placeholder="スタッフ追加（例：山田）">
+            <button class="mini-btn" id="addStaffBtn">追加</button>
+          </div>
+          <div class="staff-list" id="staffList"></div>
+        </div>
+      </div>
+      <div class="samples">
+        <button data-sample="multi">複数希望の例</button>
+        <button data-sample="single">単一希望の例</button>
+        <button data-sample="multi2">優先順の例</button>
+        <button data-sample="variant">表記ゆれの例</button>
+        <button data-sample="any">どの曜日でもOK</button>
+      </div>
+      <div class="row">
+        <input type="text" id="msgInput" placeholder="例：月曜が第1希望、ダメなら水曜">
+        <button class="send" id="sendBtn">送信</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- board -->
+  <div class="panel board">
+    <span class="role manager">🏪 店長が使う <small>定員を決める・結果を見る</small></span>
+    <h2>シフト表（自動更新）</h2>
+    <p class="sub">各曜日の数字は「必要人数（定員）」です。変更できます。</p>
+    <table id="boardTable"></table>
+    <div class="actions">
+      <button class="btn primary" id="adjustBtn">希望を自動調整</button>
+      <button class="btn primary" id="csvBtn">CSVダウンロード</button>
+      <button class="btn ghost" id="jsonExportBtn">JSONバックアップ</button>
+      <label class="btn ghost file-btn">JSON読込<input type="file" id="jsonImport" accept=".json,application/json"></label>
+      <button class="btn ghost" id="undoBtn">調整結果をクリア</button>
+      <button class="btn ghost" id="resetBtn">リセット</button>
+    </div>
+    <div class="save-line" id="saveStatus">ブラウザに自動保存します</div>
+    <div class="batch-box">
+      <h3>希望集計・一括返信</h3>
+      <p class="sub">スタッフ全員の希望を集めてから自動調整し、内容確認後に返信コマンドでまとめて送信します。</p>
+      <div class="request-list" id="requestList"></div>
+      <div class="command-row">
+        <input type="text" id="replyCommand" placeholder="返信コマンド：返信">
+        <button class="btn primary" id="sendRepliesBtn">LINEへ返信送信（デモ外）</button>
+      </div>
+      <div class="batch-status" id="batchStatus">まだ希望は集まっていません。</div>
+    </div>
+    <div class="legend">
+      ■ 複数希望：全員分を集計してから、第1希望・第2希望の順に一括調整<br>
+      ■ 同じ曜日に希望が集中した場合：候補が少ない人を優先して調整<br>
+      ■ スタッフを複数登録し、送信者を切り替えて希望を送信<br>
+      ■ 名前チップの×：個別に確定を取り消し<br>
+      ■ 状態はブラウザに自動保存。JSONでバックアップも可能
+    </div>
+  </div>
+
+  <!-- compatibility -->
+  <div class="panel compat">
+    <span class="role manager">🏪 店長が使う <small>相性を登録する</small></span>
+    <h2>👥 スタッフ相性設定</h2>
+    <p class="sub">相性◎は同じ日だと歓迎、相性✕は同じ日を避けます。</p>
+    <div class="compat-form">
+      <input type="text" id="pA" placeholder="名前A（例：田中）">
+      <select id="pType">
+        <option value="bad">✕ 相性が悪い</option>
+        <option value="good">◎ 相性が良い</option>
+      </select>
+      <input type="text" id="pB" placeholder="名前B（例：佐藤）">
+      <button class="btn primary" id="addPair">追加</button>
+      <label class="toggle"><input type="checkbox" id="autoAdjust" checked> 相性✕を自動で別日に調整</label>
+    </div>
+    <div class="pair-list" id="pairList"></div>
+  </div>
+</div>
+
+<main class="demo-page" id="demoLimitPage" aria-live="polite">
+  <section class="demo-card">
+    <span class="demo-kicker">デモ版の制限</span>
+    <h2>ここから先はデモでは使用できません</h2>
+    <p>この画面はフロントエンドだけで動くデモです。希望の入力、集計、自動調整まではブラウザ内で体験できますが、実際にLINEへ返信を送信する機能は接続していません。</p>
+    <p>本番版でLINE送信まで行う場合は、別途サーバー側の仕組みとLINE公式アカウントの設定が必要です。</p>
+    <div class="demo-note">
+      <p>本番化で必要になる主な作業</p>
+      <ul>
+        <li>LINE公式アカウントとMessaging APIの設定</li>
+        <li>Webhookを受け取るバックエンドの構築</li>
+        <li>スタッフ情報・希望日・調整結果を保存するデータベース</li>
+        <li>Channel secret / access token など秘密情報の安全な管理</li>
+      </ul>
+    </div>
+    <div class="demo-actions">
+      <button class="btn primary" id="backToDemoBtn">デモ画面に戻る</button>
+    </div>
+  </section>
+</main>
+
+<main class="demo-page" id="apiSetupPage" aria-live="polite">
+  <section class="demo-card">
+    <span class="demo-kicker">API連携の準備</span>
+    <h2>ここから本番のLINE連携設定が始まります</h2>
+    <p>このページはデモ用の準備画面です。実際のLINE API接続、Webhook登録、メッセージ送信は行いません。</p>
+    <p>本番では、ここで発行したWebhook URLをLINE Developersに登録し、サーバー側で受信・保存・返信処理を実装します。</p>
+    <div class="setup-list">
+      <div class="setup-step">
+        <strong>1. Webhook受信URLを用意</strong>
+        <span>社員がLINEで送ったメッセージを受け取るサーバー側URLです。デモでは未発行です。</span>
+        <div class="mock-field">https://your-domain.example/api/line/webhook</div>
+      </div>
+      <div class="setup-step">
+        <strong>2. LINE公式アカウント側でWebhookを有効化</strong>
+        <span>LINE DevelopersでWebhook URLを設定し、Use webhookを有効にします。</span>
+      </div>
+      <div class="setup-step">
+        <strong>3. 秘密情報を環境変数に設定</strong>
+        <span>Channel secret / access token はGitHubや画面上に保存せず、VercelやNetlifyなどの環境変数で管理します。</span>
+        <div class="mock-field">LINE_CHANNEL_SECRET / LINE_CHANNEL_ACCESS_TOKEN</div>
+      </div>
+      <div class="setup-step">
+        <strong>4. 受信メッセージをDBへ保存</strong>
+        <span>スタッフID、表示名、希望曜日、受信日時、返信状態を保存します。LINE自体にシフト用DBを用意するわけではありません。</span>
+      </div>
+      <div class="setup-step">
+        <strong>5. 管理者確認後にLINEへ返信</strong>
+        <span>このデモの「返信」操作が、本番ではLINE Messaging APIへの返信・送信処理につながります。</span>
+      </div>
+    </div>
+    <div class="demo-actions">
+      <button class="btn primary" id="backFromSetupBtn">デモ画面に戻る</button>
+      <button class="btn ghost" id="setupLimitBtn">本番接続はデモ外です</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const DAYS = ["月","火","水","木","金","土","日"];
+const STORAGE_KEY = "shift-scheduler-demo:v3";
+const DEFAULT_PAIRS = [
+  { a:"田中", b:"佐藤", type:"bad" },
+  { a:"鈴木", b:"高橋", type:"good" }
+];
+const DEFAULT_STAFF = ["田中","佐藤","鈴木","高橋"];
+let board = {};
+let chatLog = [];
+let assignmentHistory = [];
+let staffNames = [];
+let selectedSender = DEFAULT_STAFF[0];
+let shiftRequests = []; // {name, text, priorities, priorityGroups, at}
+let batchReplies = [];  // 一括調整後に送る返信候補
+let batchSentAt = null;
+
+function initBoard(){
+  board = {};
+  DAYS.forEach(d=> board[d] = { capacity: (d==="土"||d==="日")?3:2, members: [] });
+}
+
+/* ---------- 相性データ ---------- */
+let pairs = []; // {a, b, type:"good"|"bad"}
+function relationsFor(name, type){
+  // name と type(good/bad) の関係にある相手名の配列
+  const out = [];
+  pairs.forEach(p=>{
+    if(p.type!==type) return;
+    if(p.a===name) out.push(p.b);
+    else if(p.b===name) out.push(p.a);
+  });
+  return out;
+}
+function badPartnersOn(name, day){
+  const bad = relationsFor(name,"bad");
+  return board[day].members.filter(m=> bad.includes(m));
+}
+function goodPartnersOn(name, day){
+  const good = relationsFor(name,"good");
+  return board[day].members.filter(m=> good.includes(m));
+}
+
+/* ---------- 保存・復元 ---------- */
+function defaultPairs(){
+  return DEFAULT_PAIRS.map(p=>({...p}));
+}
+function defaultStaff(){
+  return [...DEFAULT_STAFF];
+}
+function cleanName(value){
+  return String(value||"").trim().replace(/\s+/g," ").slice(0,24);
+}
+function normalizeStaff(value){
+  const base = Array.isArray(value) ? value : defaultStaff();
+  const seen = new Set();
+  const out = [];
+  base.map(cleanName).forEach(name=>{
+    if(!name || seen.has(name)) return;
+    seen.add(name);
+    out.push(name);
+  });
+  return out.length ? out : defaultStaff();
+}
+function ensureStaff(name){
+  name = cleanName(name);
+  if(!name) return "";
+  if(!staffNames.includes(name)) staffNames.push(name);
+  return name;
+}
+function collectKnownStaff(){
+  DAYS.forEach(d=> (board[d]?.members || []).forEach(ensureStaff));
+  pairs.forEach(p=>{ ensureStaff(p.a); ensureStaff(p.b); });
+}
+function safeMembers(value){
+  if(!Array.isArray(value)) return [];
+  return [...new Set(value.map(v=>String(v).trim()).filter(v=>v && v.length<=24))];
+}
+function normalizeBoard(value){
+  const next = {};
+  DAYS.forEach(d=>{
+    const src = value && value[d] ? value[d] : {};
+    let capacity = parseInt(src.capacity,10);
+    if(isNaN(capacity) || capacity < 0) capacity = (d==="土"||d==="日") ? 3 : 2;
+    next[d] = { capacity: Math.min(capacity, 9), members: safeMembers(src.members) };
+  });
+  return next;
+}
+function normalizePairs(value){
+  if(!Array.isArray(value)) return defaultPairs();
+  const seen = new Set();
+  return value.map(p=>({
+    a:String(p.a||"").trim(),
+    b:String(p.b||"").trim(),
+    type:p.type==="good" ? "good" : "bad"
+  })).filter(p=>{
+    if(!p.a || !p.b || p.a===p.b || p.a.length>24 || p.b.length>24) return false;
+    const key = [p.a,p.b].sort().join("::");
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+function normalizeChat(value){
+  if(!Array.isArray(value)) return [];
+  return value.slice(-80).map(m=>({
+    text:String(m.text||"").slice(0,500),
+    cls:m.cls==="staff" ? "staff" : "store",
+    who:String(m.who||"").slice(0,24)
+  })).filter(m=>m.text);
+}
+function normalizeHistory(value){
+  if(!Array.isArray(value)) return [];
+  return value.map(h=>({
+    name:String(h.name||"").trim(),
+    day:DAYS.includes(h.day) ? h.day : "",
+    at:Number(h.at)||Date.now()
+  })).filter(h=>h.name && h.day);
+}
+function normalizeRequests(value){
+  if(!Array.isArray(value)) return [];
+  const seen = new Set();
+  return value.map(r=>{
+    const groups = normalizePriorityGroups(r.priorityGroups, r.priorities);
+    return {
+      name:cleanName(r.name),
+      text:String(r.text||"").slice(0,500),
+      priorities:flattenPriorityGroups(groups),
+      priorityGroups:groups,
+      at:Number(r.at)||Date.now()
+    };
+  }).filter(r=>{
+    if(!r.name || !r.priorities.length || seen.has(r.name)) return false;
+    seen.add(r.name);
+    return true;
+  });
+}
+function normalizeReplies(value){
+  if(!Array.isArray(value)) return [];
+  return value.map(r=>({
+    status:["confirmed","suggest","full"].includes(r.status) ? r.status : "full",
+    name:cleanName(r.name),
+    day:DAYS.includes(r.day) ? r.day : "",
+    wanted:Array.isArray(r.wanted) ? r.wanted.filter(d=>DAYS.includes(d)) : [],
+    candidates:Array.isArray(r.candidates) ? r.candidates.filter(d=>DAYS.includes(d)) : [],
+    rank:Number.isInteger(r.rank) ? r.rank : 0
+  })).filter(r=>r.name);
+}
+function makeState(){
+  return {
+    version:3,
+    savedAt:new Date().toISOString(),
+    board,
+    pairs,
+    staffNames,
+    selectedSender,
+    shiftRequests,
+    batchReplies,
+    batchSentAt,
+    chatLog,
+    assignmentHistory,
+    autoAdjust:document.getElementById("autoAdjust").checked
+  };
+}
+function setSaveStatus(text){
+  const el = document.getElementById("saveStatus");
+  if(el) el.textContent = text;
+}
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(makeState()));
+    setSaveStatus("保存済み（このブラウザ内）");
+    updateUndoButton();
+  }catch(e){
+    setSaveStatus("自動保存できませんでした。JSONバックアップを使ってください");
+  }
+}
+function restoreState(data){
+  data = data || {};
+  board = normalizeBoard(data.board);
+  pairs = normalizePairs(data.pairs);
+  staffNames = normalizeStaff(data.staffNames);
+  collectKnownStaff();
+  selectedSender = cleanName(data.selectedSender) || staffNames[0] || DEFAULT_STAFF[0];
+  ensureStaff(selectedSender);
+  shiftRequests = normalizeRequests(data.shiftRequests);
+  shiftRequests.forEach(r=>ensureStaff(r.name));
+  batchReplies = normalizeReplies(data.batchReplies);
+  batchSentAt = data.batchSentAt ? Number(data.batchSentAt) : null;
+  chatLog = normalizeChat(data.chatLog);
+  assignmentHistory = normalizeHistory(data.assignmentHistory);
+  document.getElementById("autoAdjust").checked = data.autoAdjust !== false;
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    restoreState(JSON.parse(raw));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+/* ---------- 1. メッセージ解釈（ルールベース） ---------- */
+const DAY_ALIASES = [
+  { day:"月", words:["月曜日","月曜","げつようび","げつ","monday","mon","月"] },
+  { day:"火", words:["火曜日","火曜","かようび","tuesday","tue","火"] },
+  { day:"水", words:["水曜日","水曜","すいようび","すい","wednesday","wed","水"] },
+  { day:"木", words:["木曜日","木曜","もくようび","もく","thursday","thu","木"] },
+  { day:"金", words:["金曜日","金曜","きんようび","きん","friday","fri","金"] },
+  { day:"土", words:["土曜日","土曜","どようび","saturday","sat","土"] },
+  { day:"日", words:["日曜日","日曜","にちようび","にち","sunday","sun","日"] }
+];
+const DAY_WORDS = DAY_ALIASES.flatMap(d=>d.words.map(w=>({word:w, day:d.day})));
+const DAY_SOURCE = DAY_WORDS.map(x=>escapeRegExp(x.word)).sort((a,b)=>b.length-a.length).join("|");
+const ANY_DAY_PATTERNS = [
+  /どの曜日でも(?:いい|大丈夫|OK|ok|可能|対応可能)/i,
+  /何曜日でも(?:いい|大丈夫|OK|ok|可能|対応可能)/i,
+  /いつでも(?:いい|大丈夫|OK|ok|可能|対応可能)/i,
+  /全曜日(?:OK|ok|可能|対応可能|入れます|出られます)/i,
+  /月火水木金土日(?:どこでも|すべて|全部)(?:OK|ok|大丈夫|可能|対応可能)?/i,
+  /曜日は(?:どこでも|いつでも)(?:いい|大丈夫|OK|ok|可能|対応可能)?/i
+];
+function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function isAnyDayRequest(text){
+  return ANY_DAY_PATTERNS.some(re=>re.test(text));
+}
+function normalizeDayToken(token){
+  const lower = token.toLowerCase();
+  const hit = DAY_WORDS.find(x=>x.word.toLowerCase()===lower);
+  return hit ? hit.day : "";
+}
+function collectDayMentions(text){
+  const re = new RegExp(DAY_SOURCE, "gi");
+  const found = [];
+  const seen = new Set();
+  let m;
+  while((m = re.exec(text)) !== null){
+    const token = m[0];
+    if(token.length===1 && /[0-9０-９]$/.test(text.slice(0,m.index))) continue; // 7月3日などは曜日扱いしない
+    const d = normalizeDayToken(token);
+    if(d && !seen.has(d)){
+      seen.add(d);
+      found.push({day:d, idx:m.index});
+    }
+  }
+  return found;
+}
+function rankNumber(value){
+  const zen = {"１":1,"２":2,"３":3,"４":4,"５":5,"６":6,"７":7,"８":8,"９":9,
+               "一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+  return zen[value] || parseInt(value,10);
+}
+function uniqueDays(days){
+  return [...new Set((days||[]).filter(d=>DAYS.includes(d)))];
+}
+function normalizePriorityGroups(groups, fallbackPriorities){
+  if(Array.isArray(groups) && groups.length){
+    return groups.map(g=>uniqueDays(Array.isArray(g) ? g : [g])).filter(g=>g.length);
+  }
+  return uniqueDays(fallbackPriorities).map(d=>[d]);
+}
+function flattenPriorityGroups(groups){
+  return uniqueDays((groups||[]).flat());
+}
+
+function parseMessage(text, fallbackName){
+  // 名前抽出
+  let name = fallbackName || "";
+  const nameMatch = text.match(/(?:私は|名前は)?\s*([^\s、。]+?)\s*です/);
+  if(!name && nameMatch && nameMatch[1].length<=8) name = nameMatch[1];
+  if(!name) name = "名無し";
+
+  if(isAnyDayRequest(text)){
+    return { name, priorities: [...DAYS], priorityGroups: [[...DAYS]] };
+  }
+
+  // 曜日抽出（出現順を保持。ひらがな・英語表記にも軽く対応）
+  const found = collectDayMentions(text);
+  if(found.length === 0) return { name, priorities: [] };
+
+  // 「第1希望は月曜」「月曜が第1希望」の両方を拾う
+  const ranked = [];
+  const rankRe = new RegExp(`第\\s*([1-9１-９一二三四五六七八九])\\s*希望\\s*(?:は|が|を|:|：|=|＝)?\\s*(${DAY_SOURCE})`, "gi");
+  let r;
+  while((r = rankRe.exec(text)) !== null){
+    if(r[2].length===1 && /[0-9０-９][月火水木金土日]/.test(r[0])) continue;
+    ranked.push({rank:rankNumber(r[1]), day:normalizeDayToken(r[2])});
+  }
+  const dayRankRe = new RegExp(`(${DAY_SOURCE})\\s*(?:が|は|を|:|：|=|＝)?\\s*第\\s*([1-9１-９一二三四五六七八九])\\s*希望`, "gi");
+  while((r = dayRankRe.exec(text)) !== null){
+    if(r[1].length===1 && /[0-9０-９][月火水木金土日]/.test(r[0])) continue;
+    ranked.push({rank:rankNumber(r[2]), day:normalizeDayToken(r[1])});
+  }
+  let priorities;
+  let priorityGroups;
+  if(ranked.length){
+    ranked.sort((a,b)=>a.rank-b.rank);
+    const grouped = [];
+    ranked.forEach(item=>{
+      if(!DAYS.includes(item.day)) return;
+      const group = grouped.find(g=>g.rank===item.rank);
+      if(group) group.days.push(item.day);
+      else grouped.push({rank:item.rank, days:[item.day]});
+    });
+    priorityGroups = grouped
+      .sort((a,b)=>a.rank-b.rank)
+      .map(g=>uniqueDays(g.days))
+      .filter(g=>g.length);
+    const rankedDays = flattenPriorityGroups(priorityGroups);
+    const extraDays = found.map(x=>x.day).filter(d=>!rankedDays.includes(d));
+    if(extraDays.length) priorityGroups.push(uniqueDays(extraDays));
+    priorities = flattenPriorityGroups(priorityGroups);
+  } else {
+    priorityGroups = [uniqueDays(found.map(x=>x.day))]; // 第1希望などがなければ同順位
+    priorities = flattenPriorityGroups(priorityGroups);
+  }
+  return { name, priorities, priorityGroups };
+}
+
+/* ---------- 2. マッチング（ロジックC） ---------- */
+function openDays(){
+  return DAYS.filter(d => board[d].members.length < board[d].capacity);
+}
+function alreadyAssigned(name){
+  return DAYS.find(d => board[d].members.includes(name));
+}
+function isOpen(d){ return board[d].members.length < board[d].capacity; }
+function hasAssignments(){
+  return DAYS.some(d=>board[d].members.length > 0);
+}
+function clearAdjustmentResult(){
+  DAYS.forEach(d=>{ if(board[d]) board[d].members = []; });
+  assignmentHistory = [];
+  batchReplies = [];
+  batchSentAt = null;
+}
+function canAssignName(name, day){
+  if(!DAYS.includes(day) || !isOpen(day)) return false;
+  const auto = document.getElementById("autoAdjust").checked;
+  return !(auto && badPartnersOn(name, day).length);
+}
+function assignNameToDay(name, day){
+  if(!board[day].members.includes(name)){
+    board[day].members.push(name);
+    assignmentHistory.push({ name, day, at:Date.now() });
+  }
+}
+function upsertShiftRequest(req, text){
+  const name = ensureStaff(req.name);
+  const priorityGroups = normalizePriorityGroups(req.priorityGroups, req.priorities);
+  const item = { name, text, priorities:flattenPriorityGroups(priorityGroups), priorityGroups, at:Date.now() };
+  const idx = shiftRequests.findIndex(r=>r.name===name);
+  if(idx >= 0) shiftRequests[idx] = item;
+  else shiftRequests.push(item);
+  clearAdjustmentResult();
+}
+function removeShiftRequest(name){
+  shiftRequests = shiftRequests.filter(r=>r.name!==name);
+  clearAdjustmentResult();
+  renderBoard();
+  renderRequestList();
+  saveState();
+}
+function stableHash(text){
+  let hash = 0;
+  String(text||"").split("").forEach(ch=>{
+    hash = ((hash << 5) - hash + ch.charCodeAt(0)) | 0;
+  });
+  return Math.abs(hash);
+}
+function fairDayOrder(name, days){
+  const allowed = new Set(days);
+  const start = stableHash(name) % DAYS.length;
+  return DAYS.slice(start).concat(DAYS.slice(0,start)).filter(d=>allowed.has(d));
+}
+function snapshotBoard(){
+  const snap = {};
+  DAYS.forEach(d=> snap[d] = [...board[d].members]);
+  return snap;
+}
+function canAssignInSnapshot(name, day, snap){
+  if(!DAYS.includes(day) || snap[day].length >= board[day].capacity) return false;
+  const auto = document.getElementById("autoAdjust").checked;
+  if(!auto) return true;
+  const bad = relationsFor(name, "bad");
+  return !snap[day].some(member=>bad.includes(member));
+}
+function scoreSnapshot(snap){
+  return DAYS.reduce((score,d)=> score - Math.pow(snap[d].length, 2), 0);
+}
+function assignmentKey(assignments){
+  return assignments
+    .map(a=>`${a.req.name}:${a.day}`)
+    .sort((a,b)=>a.localeCompare(b,"ja"))
+    .join("|");
+}
+function betterPlan(next, best){
+  if(!best) return true;
+  if(next.assignments.length !== best.assignments.length) return next.assignments.length > best.assignments.length;
+  if(next.score !== best.score) return next.score > best.score;
+  return assignmentKey(next.assignments).localeCompare(assignmentKey(best.assignments), "ja") < 0;
+}
+function bestAssignmentsForRank(rank, assigned){
+  const pending = shiftRequests
+    .filter(req=>!assigned.has(req.name))
+    .map(req=>({ req, days:(normalizePriorityGroups(req.priorityGroups, req.priorities)[rank] || []) }))
+    .filter(item=>item.days.length)
+    .map(item=>({
+      req:item.req,
+      options:fairDayOrder(item.req.name, item.days).filter(day=>canAssignInSnapshot(item.req.name, day, snapshotBoard()))
+    }))
+    .filter(item=>item.options.length)
+    .sort((a,b)=> a.options.length - b.options.length || a.req.name.localeCompare(b.req.name, "ja"));
+
+  let best = null;
+  function walk(index, snap, assignments){
+    if(index >= pending.length){
+      const plan = { assignments, score:scoreSnapshot(snap) };
+      if(betterPlan(plan, best)) best = plan;
+      return;
+    }
+    const item = pending[index];
+    item.options.forEach(day=>{
+      if(!canAssignInSnapshot(item.req.name, day, snap)) return;
+      const nextSnap = {};
+      DAYS.forEach(d=> nextSnap[d] = [...snap[d]]);
+      nextSnap[day].push(item.req.name);
+      walk(index + 1, nextSnap, [...assignments, { req:item.req, day }]);
+    });
+    walk(index + 1, snap, assignments);
+  }
+  walk(0, snapshotBoard(), []);
+  return best ? best.assignments : [];
+}
+function runBatchAdjustment(){
+  if(!shiftRequests.length){
+    alert("先にスタッフの希望メッセージを集めてください。");
+    return;
+  }
+  clearAdjustmentResult();
+  const assigned = new Map();
+  const maxRank = Math.max(...shiftRequests.map(r=>normalizePriorityGroups(r.priorityGroups, r.priorities).length));
+
+  for(let rank=0; rank<maxRank; rank++){
+    bestAssignmentsForRank(rank, assigned).forEach(({req, day})=>{
+      if(canAssignName(req.name, day)){
+        assignNameToDay(req.name, day);
+        assigned.set(req.name, { day, rank });
+      }
+    });
+  }
+
+  batchReplies = shiftRequests.map(req=>{
+    const hit = assigned.get(req.name);
+    if(hit) return { status:"confirmed", name:req.name, day:hit.day, wanted:req.priorities, candidates:[], rank:hit.rank };
+    let candidates = openDays();
+    if(document.getElementById("autoAdjust").checked){
+      candidates = candidates.filter(d=> badPartnersOn(req.name,d).length===0);
+    }
+    return {
+      status:candidates.length ? "suggest" : "full",
+      name:req.name,
+      wanted:req.priorities,
+      candidates,
+      rank:0
+    };
+  });
+  batchSentAt = null;
+  renderBoard();
+  renderRequestList();
+  saveState();
+}
+
+function schedule(req){
+  const existing = alreadyAssigned(req.name);
+  if(existing) return { status:"exists", name:req.name, day:existing };
+
+  const auto = document.getElementById("autoAdjust").checked;
+  let skippedBad = null; // 自動調整で飛ばした相手＋曜日
+
+  // 希望の中で「空きあり」かつ（自動調整時は）相性✕が居ない最優先の曜日を探す
+  for(const d of req.priorities){
+    if(!isOpen(d)) continue;
+    const bad = badPartnersOn(req.name, d);
+    if(auto && bad.length){
+      if(!skippedBad) skippedBad = { day:d, partners:bad };
+      continue; // 相性✕がいる日は飛ばす
+    }
+    board[d].members.push(req.name);
+    assignmentHistory.push({ name:req.name, day:d, at:Date.now() });
+    const good = goodPartnersOn(req.name, d);
+    const res = { status:"confirmed", name:req.name, day:d };
+    if(skippedBad) res.adjusted = skippedBad;            // 相性✕で別日に回した
+    if(bad.length) res.badSameDay = bad;                 // 自動調整OFFで同日になった警告
+    if(good.length) res.goodSameDay = good;              // 相性◎で同日
+    return res;
+  }
+
+  // 確定できず → 空き候補（自動調整時は相性✕の日を除外）を提示
+  let candidates = openDays();
+  if(auto) candidates = candidates.filter(d=> badPartnersOn(req.name,d).length===0);
+
+  if(skippedBad){
+    return { status:"suggest", name:req.name, wanted:skippedBad.day,
+             candidates, badReason:skippedBad.partners };
+  }
+  if(req.priorities.length === 1){
+    return { status:"suggest", name:req.name, wanted:req.priorities[0], candidates };
+  }
+  return { status:"full", name:req.name, wanted:req.priorities, candidates };
+}
+
+/* ---------- 3. 返信文生成 ---------- */
+function reply(result){
+  switch(result.status){
+    case "confirmed":{
+      let msg = `${result.name}さん、調整の結果、${result.day}曜で確定しました ✅`;
+      if(result.rank > 0) msg += `\n全体の人数バランスを見て、第${result.rank + 1}希望で調整しています。`;
+      msg += `\nよろしくお願いします！`;
+      return msg;
+    }
+    case "exists":
+      return `${result.name}さんはすでに${result.day}曜で確定済みです。`;
+    case "suggest":
+      return result.candidates.length
+        ? `${result.name}さん、ご希望日は今回は全体調整の都合で入れませんでした🙏\n${result.candidates.map(d=>d+"曜").join("・")}なら空きがあります。どちらにしますか？`
+        : `${result.name}さん、今回は空き枠がありませんでした。店長から個別に相談します。`;
+    case "full":
+      return result.candidates.length
+        ? `${result.name}さん、ご希望（${result.wanted.map(d=>d+"曜").join("・")}）は今回は全体調整の都合で入れませんでした🙏\n空いているのは ${result.candidates.map(d=>d+"曜").join("・")} です。`
+        : `${result.name}さん、今回は空き枠がありませんでした。店長から個別に相談します。`;
+    case "noday":
+      return `希望日を読み取れませんでした🙏\n例：「月曜希望です」「火が第1希望、ダメなら木」`;
+  }
+}
+
+/* ---------- UI ---------- */
+function addMessage(text, cls, who){
+  const el = document.createElement("div");
+  el.className = "msg " + cls;
+  el.innerHTML = (who?`<div class="who">${who}</div>`:"") + escapeHtml(text);
+  document.getElementById("messages").appendChild(el);
+  const box = document.getElementById("messages");
+  box.scrollTop = box.scrollHeight;
+  chatLog.push({ text, cls, who:who||"" });
+  saveState();
+}
+function escapeHtml(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function escapeAttr(s){return escapeHtml(s).replace(/"/g,"&quot;");}
+
+function renderMessages(){
+  const box = document.getElementById("messages");
+  box.innerHTML = "";
+  chatLog.forEach(m=>{
+    const el = document.createElement("div");
+    el.className = "msg " + m.cls;
+    el.innerHTML = (m.who?`<div class="who">${escapeHtml(m.who)}</div>`:"") + escapeHtml(m.text);
+    box.appendChild(el);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function assignedAnywhere(name){
+  return DAYS.some(d=> board[d].members.includes(name));
+}
+function usedInPairs(name){
+  return pairs.some(p=>p.a===name || p.b===name);
+}
+function requestedBy(name){
+  return shiftRequests.some(r=>r.name===name);
+}
+function renderStaffControls(){
+  if(!staffNames.length) staffNames = defaultStaff();
+  if(!staffNames.includes(selectedSender)) selectedSender = staffNames[0];
+
+  const select = document.getElementById("sender");
+  select.innerHTML = staffNames.map(name=>
+    `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`
+  ).join("");
+  select.value = selectedSender;
+
+  const list = document.getElementById("staffList");
+  list.innerHTML = staffNames.map(name=>{
+    const cls = "staff-pill" + (name===selectedSender ? " active" : "") + (assignedAnywhere(name) ? " assigned" : "");
+    const removable = !assignedAnywhere(name) && !usedInPairs(name) && !requestedBy(name) && staffNames.length > 1;
+    return `<button class="${cls}" data-name="${escapeAttr(name)}" type="button">${escapeHtml(name)}${removable?`<span class="staff-remove" data-remove="${escapeAttr(name)}" title="スタッフ一覧から削除">×</span>`:""}</button>`;
+  }).join("");
+  list.querySelectorAll(".staff-pill").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      const removeName = e.target.dataset.remove;
+      if(removeName){
+        removeStaff(removeName);
+        return;
+      }
+      selectedSender = e.currentTarget.dataset.name;
+      renderStaffControls();
+      saveState();
+    });
+  });
+}
+function addStaff(name){
+  name = cleanName(name);
+  if(!name){ alert("スタッフ名を入力してください"); return false; }
+  if(staffNames.includes(name)){
+    selectedSender = name;
+    renderStaffControls();
+    saveState();
+    return true;
+  }
+  staffNames.push(name);
+  selectedSender = name;
+  renderStaffControls();
+  saveState();
+  return true;
+}
+function removeStaff(name){
+  if(assignedAnywhere(name)){
+    alert("確定済みのスタッフは、先にシフト表の名前チップから取り消してください。");
+    return;
+  }
+  if(usedInPairs(name)){
+    alert("相性設定で使われているスタッフは、先に相性ペアを削除してください。");
+    return;
+  }
+  if(requestedBy(name)){
+    alert("希望メッセージが登録されているスタッフは、先に希望集計から削除してください。");
+    return;
+  }
+  staffNames = staffNames.filter(n=>n!==name);
+  if(selectedSender===name) selectedSender = staffNames[0] || "";
+  renderStaffControls();
+  saveState();
+}
+function renderRequestList(){
+  const list = document.getElementById("requestList");
+  const status = document.getElementById("batchStatus");
+  if(!list || !status) return;
+
+  if(!shiftRequests.length){
+    list.innerHTML = '<div style="color:#94a3b8;font-size:13px">まだ希望メッセージは届いていません。</div>';
+    status.textContent = "まだ希望は集まっていません。";
+    return;
+  }
+
+  list.innerHTML = shiftRequests.map(req=>{
+    const res = batchReplies.find(r=>r.name===req.name);
+    let label = "未調整";
+    let cls = "request-status wait";
+    if(res){
+      cls = "request-status done";
+      if(res.status==="confirmed") label = `${res.day}曜で調整済み`;
+      else if(res.status==="suggest") label = "別候補を返信予定";
+      else label = "個別相談予定";
+    }
+    const groups = normalizePriorityGroups(req.priorityGroups, req.priorities);
+    const dayLabel = groups.length === 1
+      ? `同列: ${groups[0].map(d=>d+"曜").join("・")}`
+      : groups.map((g,i)=>`第${i+1}: ${g.map(d=>d+"曜").join("・")}`).join(" / ");
+    return `<div class="request-item">
+      <strong>${escapeHtml(req.name)}</strong>
+      <div class="request-days">${escapeHtml(dayLabel)}</div>
+      <button class="request-remove" data-name="${escapeAttr(req.name)}" title="希望を削除">×</button>
+      <div class="${cls}">${label}</div>
+    </div>`;
+  }).join("");
+  list.querySelectorAll(".request-remove").forEach(btn=>{
+    btn.addEventListener("click",()=>removeShiftRequest(btn.dataset.name));
+  });
+
+  if(!batchReplies.length){
+    status.textContent = `${shiftRequests.length}名分の希望を集計中です。全員分が集まったら自動調整してください。`;
+  }else if(batchSentAt){
+    status.textContent = `${batchReplies.length}名分の調整結果を返信済みです。`;
+  }else{
+    status.textContent = `${batchReplies.length}名分の調整結果を作成しました。内容確認後、返信コマンドに「返信」と入力して送信できます。`;
+  }
+}
+
+function renderBoard(){
+  const t = document.getElementById("boardTable");
+  let head = "<tr>";
+  DAYS.forEach((d,i)=>{
+    const cls = d==="土"?"sat":d==="日"?"sun":"";
+    head += `<th class="${cls}">${d}</th>`;
+  });
+  head += "</tr><tr>";
+  DAYS.forEach(d=>{
+    head += `<td><input class="cap-in" type="number" min="0" max="9" value="${board[d].capacity}" data-day="${d}"></td>`;
+  });
+  head += "</tr><tr>";
+  DAYS.forEach(d=>{
+    const s = board[d];
+    const full = s.members.length >= s.capacity;
+    const chips = s.members.map(n=>{
+      let cls = "chip";
+      if(goodPartnersOn(n,d).length) cls = "chip good";
+      if(badPartnersOn(n,d).length) cls = "chip bad";
+      return `<span class="${cls}">${escapeHtml(n)}<button class="chip-remove" data-day="${d}" data-name="${escapeAttr(n)}" aria-label="${escapeAttr(n)}さんを${d}曜から削除">×</button></span>`;
+    }).join("");
+    // この日に相性✕ペアが同居していないか
+    const badWarn = s.members.some(n=> badPartnersOn(n,d).length);
+    const cc = full ? "count full" : (s.members.length?"count ok":"count");
+    head += `<td><div class="slot ${full?'full':''}">${chips}</div>
+      <div class="${cc}">${s.members.length} / ${s.capacity}${full?' 満員':''}</div>
+      ${badWarn?'<div class="warn-row">⚠️ 相性注意</div>':''}</td>`;
+  });
+  head += "</tr>";
+  t.innerHTML = head;
+  t.querySelectorAll(".cap-in").forEach(inp=>{
+    inp.addEventListener("change",e=>{
+      const d = e.target.dataset.day;
+      let v = parseInt(e.target.value,10); if(isNaN(v)||v<0)v=0;
+      board[d].capacity = Math.min(v,9);
+      clearAdjustmentResult();
+      renderBoard();
+      saveState();
+    });
+  });
+  t.querySelectorAll(".chip-remove").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      removeAssignment(e.currentTarget.dataset.day, e.currentTarget.dataset.name);
+    });
+  });
+  updateUndoButton();
+  renderStaffControls();
+  renderRequestList();
+}
+
+function handleSend(){
+  const input = document.getElementById("msgInput");
+  const sender = cleanName(document.getElementById("sender").value || selectedSender);
+  const text = input.value.trim();
+  if(!text) return;
+  if(!sender){ alert("送信するスタッフを選んでください"); return; }
+  ensureStaff(sender);
+  selectedSender = sender;
+  addMessage(text, "staff", sender||"スタッフ");
+  input.value = "";
+
+  const req = parseMessage(text, sender);
+  if(req.priorities.length === 0){
+    setTimeout(()=> addMessage(reply({ status:"noday" }), "store", "店長"), 350);
+    return;
+  }
+  upsertShiftRequest(req, text);
+  renderBoard();
+  renderRequestList();
+  saveState();
+  setTimeout(()=> addMessage(`${sender}さんの希望を受け付けました。全員分を集計してから、店長がまとめて調整します。`, "store", "店長"), 350);
+}
+
+const SAMPLES = {
+  multi: { name:"田中", text:"田中です。月曜が第1希望、ダメなら水曜、それも無理なら金曜でお願いします。" },
+  single: { name:"佐藤", text:"佐藤です。土曜希望です！" },
+  multi2: { name:"鈴木", text:"鈴木です。第1希望は日曜、第2希望は土曜、第3希望は月曜でお願いします。" },
+  variant: { name:"高橋", text:"高橋です。Monが第1希望、むりなら すいようび でお願いします。" },
+  any: { name:"山田", text:"山田です。どの曜日でも大丈夫です。" }
+};
+const INBOUND_DEMO_MESSAGES = [
+  { name:"田中", text:"田中です。月曜が第1希望、ダメなら水曜、それも無理なら金曜でお願いします。" },
+  { name:"佐藤", text:"佐藤です。土曜希望です！" },
+  { name:"鈴木", text:"鈴木です。第1希望は日曜、第2希望は土曜、第3希望は月曜でお願いします。" },
+  { name:"高橋", text:"高橋です。水曜か木曜でお願いします。" },
+  { name:"山田", text:"山田です。どの曜日でも大丈夫です。" }
+];
+
+function receiveInboundMessage(name, text){
+  ensureStaff(name);
+  addMessage(text, "staff", name);
+  const req = parseMessage(text, name);
+  if(req.priorities.length) upsertShiftRequest(req, text);
+}
+
+function simulateInboundMessages(){
+  INBOUND_DEMO_MESSAGES.forEach(item=> receiveInboundMessage(item.name, item.text));
+  selectedSender = INBOUND_DEMO_MESSAGES[0].name;
+  renderBoard();
+  renderRequestList();
+  renderStaffControls();
+  addMessage("LINEのWebhookで受信した想定の希望メッセージを取り込みました。全員分を確認してから「希望を自動調整」を押してください。", "store", "店長");
+  setSaveStatus("受信デモを取り込みました（このブラウザ内）");
+  saveState();
+}
+
+function sendBatchReplies(){
+  const command = document.getElementById("replyCommand").value.trim();
+  if(command !== "返信"){
+    alert("返信コマンドに「返信」と入力してください。");
+    return;
+  }
+  if(!batchReplies.length){
+    alert("先に希望を自動調整してください。");
+    return;
+  }
+  if(batchSentAt){
+    alert("この調整結果はすでに返信済みです。");
+    return;
+  }
+  showDemoLimitPage();
+}
+
+function showDemoLimitPage(){
+  location.hash = "demo-limit";
+  renderDemoRoute();
+}
+
+function showApiSetupPage(){
+  location.hash = "api-setup";
+  renderDemoRoute();
+}
+
+function renderDemoRoute(){
+  const route = location.hash;
+  const appVisible = route !== "#demo-limit" && route !== "#api-setup";
+  document.querySelector("header").style.display = appVisible ? "" : "none";
+  document.querySelector(".wrap").style.display = appVisible ? "" : "none";
+  document.getElementById("demoLimitPage").classList.toggle("active", route === "#demo-limit");
+  document.getElementById("apiSetupPage").classList.toggle("active", route === "#api-setup");
+  if(!appVisible) window.scrollTo({ top:0, behavior:"auto" });
+}
+
+document.getElementById("backToDemoBtn").addEventListener("click",()=>{
+  history.pushState("", document.title, location.pathname + location.search);
+  renderDemoRoute();
+});
+document.getElementById("backFromSetupBtn").addEventListener("click",()=>{
+  history.pushState("", document.title, location.pathname + location.search);
+  renderDemoRoute();
+});
+document.getElementById("setupLimitBtn").addEventListener("click",showDemoLimitPage);
+window.addEventListener("hashchange", renderDemoRoute);
+document.getElementById("simulateInboundBtn").addEventListener("click", simulateInboundMessages);
+document.getElementById("startApiSetupBtn").addEventListener("click", showApiSetupPage);
+document.getElementById("adjustBtn").addEventListener("click", runBatchAdjustment);
+document.getElementById("sendRepliesBtn").addEventListener("click", sendBatchReplies);
+document.getElementById("replyCommand").addEventListener("keydown", e=>{ if(e.key==="Enter") sendBatchReplies(); });
+document.getElementById("sendBtn").addEventListener("click", handleSend);
+document.getElementById("msgInput").addEventListener("keydown", e=>{ if(e.key==="Enter") handleSend(); });
+document.getElementById("sender").addEventListener("change", e=>{
+  selectedSender = cleanName(e.target.value);
+  renderStaffControls();
+  saveState();
+});
+document.getElementById("addStaffBtn").addEventListener("click",()=>{
+  const input = document.getElementById("staffName");
+  if(addStaff(input.value)){
+    input.value = "";
+    document.getElementById("msgInput").focus();
+  }
+});
+document.getElementById("staffName").addEventListener("keydown", e=>{
+  if(e.key!=="Enter") return;
+  e.preventDefault();
+  document.getElementById("addStaffBtn").click();
+});
+document.querySelectorAll(".samples button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const sample = SAMPLES[b.dataset.sample];
+    addStaff(sample.name);
+    document.getElementById("msgInput").value = sample.text;
+  });
+});
+/* ---- 相性ペアUI ---- */
+function renderPairs(){
+  const list = document.getElementById("pairList");
+  if(!pairs.length){ list.innerHTML = '<div style="color:#94a3b8;font-size:13px">まだ設定がありません。例：田中 ✕ 佐藤</div>'; return; }
+  list.innerHTML = pairs.map((p,i)=>{
+    const label = p.type==="good" ? "◎ 相性◎" : "✕ 相性✕";
+    return `<div class="pair ${p.type}"><span>${escapeHtml(p.a)} <b>${label}</b> ${escapeHtml(p.b)}</span>
+      <button class="x" data-i="${i}" title="削除">✕</button></div>`;
+  }).join("");
+  list.querySelectorAll(".x").forEach(b=>b.addEventListener("click",e=>{
+    pairs.splice(+e.target.dataset.i,1);
+    clearAdjustmentResult();
+    renderPairs();
+    renderBoard();
+    saveState();
+  }));
+}
+document.getElementById("addPair").addEventListener("click",()=>{
+  const a = document.getElementById("pA").value.trim();
+  const b = document.getElementById("pB").value.trim();
+  const type = document.getElementById("pType").value;
+  if(!a||!b){ alert("名前A・名前Bを入力してください"); return; }
+  if(a===b){ alert("同じ人どうしは設定できません"); return; }
+  if(pairs.some(p=>((p.a===a&&p.b===b)||(p.a===b&&p.b===a)))){ alert("そのペアは登録済みです"); return; }
+  pairs.push({a,b,type});
+  ensureStaff(a);
+  ensureStaff(b);
+  clearAdjustmentResult();
+  document.getElementById("pA").value=""; document.getElementById("pB").value="";
+  renderPairs(); renderBoard(); saveState();
+});
+document.getElementById("autoAdjust").addEventListener("change",()=>{
+  clearAdjustmentResult();
+  renderBoard();
+  saveState();
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  initBoard();
+  assignmentHistory = [];
+  shiftRequests = [];
+  batchReplies = [];
+  batchSentAt = null;
+  chatLog = [];
+  document.getElementById("replyCommand").value = "";
+  renderBoard();
+  renderMessages();
+  greeting();
+});
+document.getElementById("undoBtn").addEventListener("click",clearCurrentAdjustment);
+document.getElementById("csvBtn").addEventListener("click",()=>{
+  let rows = [["曜日","定員","確定メンバー"]];
+  DAYS.forEach(d=> rows.push([d, board[d].capacity, board[d].members.join(" / ")]));
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const bom = "﻿";
+  const blob = new Blob([bom+csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "shift.csv"; a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById("jsonExportBtn").addEventListener("click",()=>{
+  const json = JSON.stringify(makeState(), null, 2);
+  const blob = new Blob([json], {type:"application/json;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "shift-scheduler-backup.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById("jsonImport").addEventListener("change",e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      restoreState(JSON.parse(reader.result));
+      renderBoard();
+      renderPairs();
+      renderMessages();
+      saveState();
+      setSaveStatus("JSONから復元しました");
+    }catch(err){
+      alert("JSONを読み込めませんでした。バックアップファイルを確認してください。");
+    }finally{
+      e.target.value = "";
+    }
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+function updateUndoButton(){
+  const btn = document.getElementById("undoBtn");
+  if(btn) btn.disabled = !hasAssignments() && batchReplies.length === 0;
+}
+function clearCurrentAdjustment(){
+  if(!hasAssignments() && !batchReplies.length) return;
+  clearAdjustmentResult();
+  renderBoard();
+  renderRequestList();
+  saveState();
+}
+function removeHistoryEntry(day, name){
+  for(let i=assignmentHistory.length-1;i>=0;i--){
+    if(assignmentHistory[i].day===day && assignmentHistory[i].name===name){
+      assignmentHistory.splice(i,1);
+      return;
+    }
+  }
+}
+function removeAssignment(day, name, options={}){
+  if(!board[day]) return;
+  const idx = board[day].members.indexOf(name);
+  if(idx < 0) return;
+  board[day].members.splice(idx,1);
+  if(!options.keepHistory) removeHistoryEntry(day, name);
+  batchReplies = [];
+  batchSentAt = null;
+  const text = options.byUndo
+    ? `${name}さんの${day}曜確定を戻しました。`
+    : `${name}さんの${day}曜確定を取り消しました。返信前に必要なら再度自動調整してください。`;
+  renderBoard();
+  addMessage(text, "store", "店長");
+  saveState();
+}
+function undoLastAssignment(){
+  while(assignmentHistory.length){
+    const last = assignmentHistory.pop();
+    if(board[last.day] && board[last.day].members.includes(last.name)){
+      removeAssignment(last.day, last.name, { keepHistory:true, byUndo:true });
+      return;
+    }
+  }
+  updateUndoButton();
+  saveState();
+}
+
+function greeting(){
+  addMessage("お疲れさまです！送信するスタッフを選んで、来週の出社日希望を送ってください。\n例：「月曜が第1希望、ダメなら水曜」「土曜希望です」", "store", "店長");
+}
+
+if(loadState()){
+  renderBoard();
+  renderPairs();
+  renderMessages();
+  setSaveStatus("前回の状態を復元しました");
+}else{
+  pairs = defaultPairs();
+  staffNames = defaultStaff();
+  selectedSender = staffNames[0];
+  initBoard();
+  collectKnownStaff();
+  renderBoard();
+  renderPairs();
+  greeting();
+}
+renderDemoRoute();
+</script>
+<a href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:999;background:#1f2733;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">← ポートフォリオへ戻る</a></body>
+</html>

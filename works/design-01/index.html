@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boulangerie Soleil | 街のちいさなベーカリーカフェ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans JP', sans-serif; background: #fdf8f0; }
+  .mincho { font-family: 'Shippori Mincho', serif; }
+</style>
+</head>
+<body class="text-stone-800">
+
+<div class="bg-amber-900 text-amber-50 text-center text-xs py-2">
+  ※ このページはWeb制作ポートフォリオ用のデザインサンプルです ／ <a href="../../index.html" class="underline font-bold">← ポートフォリオトップへ戻る</a>
+</div>
+
+<!-- ナビ -->
+<header id="top" class="sticky top-0 z-50 bg-[#fdf8f0]/90 backdrop-blur border-b border-amber-200">
+  <nav class="max-w-5xl mx-auto flex items-center justify-between px-4 py-4">
+    <a href="#top" class="mincho text-2xl font-bold text-amber-900">Boulangerie <span class="text-orange-600">Soleil</span></a>
+    <ul class="hidden md:flex gap-8 text-sm font-medium text-stone-700">
+      <li><a href="#about" class="hover:text-orange-600 transition">お店について</a></li>
+      <li><a href="#menu" class="hover:text-orange-600 transition">パンのメニュー</a></li>
+      <li><a href="#info" class="hover:text-orange-600 transition">店舗案内</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ヒーロー -->
+<section class="relative overflow-hidden">
+  <div class="max-w-5xl mx-auto px-4 py-24 md:py-32 text-center">
+    <p class="text-orange-600 tracking-[0.3em] text-sm font-bold">SINCE 2018</p>
+    <h1 class="mincho text-4xl md:text-6xl font-bold text-amber-900 mt-6 leading-tight">
+      朝いちばんの、<br>焼きたてを届けたい。
+    </h1>
+    <p class="mt-8 text-stone-600 leading-loose">
+      毎朝4時、小さな窯に火が入ります。<br>
+      国産小麦と自家製酵母で、ひとつひとつ丁寧に。<br>
+      今日もあなたの「おいしい朝」をつくります。
+    </p>
+    <a href="#menu" class="inline-block mt-10 px-10 py-4 rounded-full bg-orange-600 text-white font-bold shadow-lg hover:bg-orange-500 transition">本日のパンを見る</a>
+  </div>
+  <div class="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-amber-200/60 blur-2xl"></div>
+  <div class="absolute bottom-0 -right-10 w-56 h-56 rounded-full bg-orange-200/60 blur-2xl"></div>
+</section>
+
+<!-- こだわり -->
+<section id="about" class="py-20 px-4 bg-white">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="mincho text-3xl font-bold text-center text-amber-900">Soleil のこだわり</h2>
+    <div class="grid md:grid-cols-3 gap-10 mt-14 text-center">
+      <div>
+        <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-4xl">🌾</div>
+        <h3 class="mincho font-bold text-xl mt-5 text-amber-900">国産小麦100%</h3>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">北海道産「ゆめちから」を中心に、パンごとに小麦をブレンド。粉の甘みを引き出します。</p>
+      </div>
+      <div>
+        <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-4xl">🍇</div>
+        <h3 class="mincho font-bold text-xl mt-5 text-amber-900">自家製酵母</h3>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">レーズンから起こした酵母を毎日継ぎ足して。ゆっくり発酵させた生地は、深い味わいに。</p>
+      </div>
+      <div>
+        <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-4xl">🔥</div>
+        <h3 class="mincho font-bold text-xl mt-5 text-amber-900">石窯焼き</h3>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">遠赤外線でじっくり焼き上げるから、外はパリッと、中はしっとりもちもち。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- メニュー -->
+<section id="menu" class="py-20 px-4">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="mincho text-3xl font-bold text-center text-amber-900">人気のパン</h2>
+    <p class="text-center text-stone-600 mt-3 text-sm">売り切れ次第終了です。お取り置きはお電話にて承ります。</p>
+    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-6 mt-12">
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-100">
+        <div class="h-36 bg-gradient-to-br from-amber-200 to-orange-300 flex items-center justify-center text-5xl">🥖</div>
+        <div class="p-4">
+          <h3 class="font-bold text-amber-900">ソレイユバゲット</h3>
+          <p class="text-xs text-stone-500 mt-1">看板商品。皮の香ばしさが自慢。</p>
+          <p class="mincho font-bold text-orange-600 mt-2">¥380</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-100">
+        <div class="h-36 bg-gradient-to-br from-yellow-200 to-amber-300 flex items-center justify-center text-5xl">🥐</div>
+        <div class="p-4">
+          <h3 class="font-bold text-amber-900">発酵バタークロワッサン</h3>
+          <p class="text-xs text-stone-500 mt-1">27層のサクサク食感。</p>
+          <p class="mincho font-bold text-orange-600 mt-2">¥320</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-100">
+        <div class="h-36 bg-gradient-to-br from-orange-200 to-rose-200 flex items-center justify-center text-5xl">🍞</div>
+        <div class="p-4">
+          <h3 class="font-bold text-amber-900">湯種食パン</h3>
+          <p class="text-xs text-stone-500 mt-1">翌日もしっとり、もちもち。</p>
+          <p class="mincho font-bold text-orange-600 mt-2">¥480</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-100">
+        <div class="h-36 bg-gradient-to-br from-amber-300 to-yellow-200 flex items-center justify-center text-5xl">🧁</div>
+        <div class="p-4">
+          <h3 class="font-bold text-amber-900">季節のデニッシュ</h3>
+          <p class="text-xs text-stone-500 mt-1">旬のフルーツをたっぷりと。</p>
+          <p class="mincho font-bold text-orange-600 mt-2">¥350</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 店舗情報 -->
+<section id="info" class="py-20 px-4 bg-amber-900 text-amber-50">
+  <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+    <div>
+      <h2 class="mincho text-3xl font-bold">店舗案内</h2>
+      <dl class="mt-8 space-y-4 text-sm">
+        <div class="flex gap-4"><dt class="w-20 shrink-0 text-amber-300 font-bold">住所</dt><dd>東京都○○区サンプル町1-2-3</dd></div>
+        <div class="flex gap-4"><dt class="w-20 shrink-0 text-amber-300 font-bold">営業時間</dt><dd>7:00 – 17:00（売り切れ次第終了）</dd></div>
+        <div class="flex gap-4"><dt class="w-20 shrink-0 text-amber-300 font-bold">定休日</dt><dd>月曜・第3火曜</dd></div>
+        <div class="flex gap-4"><dt class="w-20 shrink-0 text-amber-300 font-bold">電話</dt><dd>03-0000-0000</dd></div>
+      </dl>
+    </div>
+    <div class="h-64 rounded-2xl bg-amber-800 flex items-center justify-center text-amber-300 text-sm">
+      MAP（サンプル）
+    </div>
+  </div>
+</section>
+
+<footer class="py-8 text-center text-xs text-stone-500 bg-[#fdf8f0]">
+  <p>&copy; 2026 Boulangerie Soleil — Design Sample</p>
+  <a href="../../index.html" class="mt-2 inline-block text-orange-600 font-bold hover:underline">← ポートフォリオトップへ戻る</a>
+</footer>
+</body>
+</html>
